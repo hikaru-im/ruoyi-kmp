@@ -1,0 +1,9 @@
+apply: [../module-templates/kmp.module-template.yaml]
+
+product:
+  type: kmp/lib
+  platforms: [jvm, android, iosArm64, iosSimulatorArm64, wasmJs]
+
+dependencies:
+  - org.jetbrains.kotlinx:kotlinx-serialization-core:1.11.0
+  - org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0

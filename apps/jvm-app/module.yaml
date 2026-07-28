@@ -1,0 +1,10 @@
+product: jvm/app
+
+dependencies:
+  - ../shared
+  - $compose.desktop.currentOs
+  - org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.11.0
+
+
+settings:
+  compose: enabled

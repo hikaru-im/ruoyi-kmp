@@ -1,0 +1,15 @@
+modules:
+  - apps/android-app
+  - apps/ios-app
+  - apps/jvm-app
+  - apps/shared
+  - backend/common
+  - backend/features/infra
+  - backend/features/member
+  - backend/features/mp
+  - backend/features/pay
+  - backend/features/sync
+  - backend/features/system
+  - backend/framework
+  - backend/server
+  - contracts

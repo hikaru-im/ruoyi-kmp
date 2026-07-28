@@ -1,0 +1,16 @@
+product: android/app
+
+dependencies:
+  - ../shared
+  - ../../contracts
+  - androidx.activity:activity-compose:1.13.0
+  - androidx.work:work-runtime-ktx:2.11.0
+  - com.google.firebase:firebase-messaging:25.1.1
+  - org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0
+
+settings:
+  android:
+    applicationId: im.hikaru.ruoyi.app
+    namespace: im.hikaru.ruoyi.app
+  compose: enabled
+  junit: junit-4

@@ -1,0 +1,9 @@
+.git
+.idea
+.gradle
+.amper
+build
+**/build
+**/xcuserdata
+*.iml
+*.log

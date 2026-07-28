@@ -1,0 +1,4 @@
+# Shared configuration for platform-neutral contracts and Compose client code.
+settings:
+  kotlin:
+    serialization: json

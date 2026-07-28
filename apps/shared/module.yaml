@@ -1,0 +1,48 @@
+apply: [../../module-templates/kmp.module-template.yaml]
+
+product:
+  type: kmp/lib
+  platforms: [jvm, android, iosArm64, iosSimulatorArm64]
+
+dependencies:
+  - ../../contracts
+  - $compose.foundation: exported
+  - $compose.material3: exported
+  - androidx.room3:room3-runtime:3.0.0
+  - androidx.sqlite:sqlite-async:2.7.0
+  - androidx.sqlite:sqlite-bundled:2.7.0
+  - io.insert-koin:koin-core:4.2.2
+  - io.insert-koin:koin-core-viewmodel:4.2.2
+  - io.insert-koin:koin-compose:4.2.2
+  - io.insert-koin:koin-compose-viewmodel:4.2.2
+  - io.ktor:ktor-client-core:3.5.1
+  - io.ktor:ktor-client-auth:3.5.1
+  - io.ktor:ktor-client-content-negotiation:3.5.1
+  - io.ktor:ktor-serialization-kotlinx-json:3.5.1
+  - io.ktor:ktor-client-websockets:3.5.1
+  - org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.10.0
+  - org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0
+  - org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:2.10.0
+  - org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0
+  - org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
+
+dependencies@android:
+  - io.ktor:ktor-client-okhttp:3.5.1
+
+dependencies@jvm:
+  - io.ktor:ktor-client-cio:3.5.1
+
+dependencies@ios:
+  - io.ktor:ktor-client-darwin:3.5.1
+
+test-dependencies:
+  - org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0
+
+settings:
+  compose:
+    enabled: true
+  kotlin:
+    ksp:
+      version: 2.3.10
+      processors:
+        - androidx.room3:room3-compiler:3.0.0

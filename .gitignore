@@ -1,0 +1,18 @@
+.amper/
+.gradle/
+.idea/
+build/
+apps/android-app/resources/google-services.json
+apps/ios-app/src/GoogleService-Info.plist
+local.properties
+*.iml
+*.log
+
+# Apple/Xcode local state
+**/xcuserdata/
+**/*.xcuserstate
+
+# Local environment overrides
+.env
+.env.*
+!.env.example
