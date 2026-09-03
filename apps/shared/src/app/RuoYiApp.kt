@@ -16,6 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.serialization.SavedStateConfiguration
+import im.hikaru.ruoyi.client.app.navigation.AppNavDisplay
+import im.hikaru.ruoyi.client.app.navigation.AppRoute
+import im.hikaru.ruoyi.client.app.navigation.appSerializersModule
 import im.hikaru.ruoyi.client.app.sync.AppSyncIssuesSheet
 import im.hikaru.ruoyi.client.app.sync.AppSyncStatusAction
 import im.hikaru.ruoyi.client.app.sync.AppSyncStatusBar
@@ -23,11 +28,6 @@ import im.hikaru.ruoyi.client.app.sync.AppSyncStatusViewModel
 import im.hikaru.ruoyi.client.app.sync.MEMBER_ADDRESS_SYNC_ISSUE_KEY
 import im.hikaru.ruoyi.client.app.sync.MEMBER_PROFILE_SYNC_ISSUE_KEY
 import im.hikaru.ruoyi.client.app.sync.MEMBER_SIGN_IN_SYNC_ISSUE_KEY
-import im.hikaru.ruoyi.client.feature.member.presentation.MemberLevelRoute
-import im.hikaru.ruoyi.client.feature.member.presentation.MemberAddressRoute
-import im.hikaru.ruoyi.client.feature.member.presentation.MemberProfileRoute
-import im.hikaru.ruoyi.client.feature.member.presentation.MemberBenefitsRoute
-import im.hikaru.ruoyi.client.feature.member.presentation.auth.MemberAuthRoute
 import im.hikaru.ruoyi.client.feature.member.presentation.auth.MemberAuthUiAction
 import im.hikaru.ruoyi.client.feature.member.presentation.auth.MemberAuthViewModel
 import im.hikaru.ruoyi.client.core.sync.SyncCoordinator
@@ -49,21 +49,40 @@ fun RuoYiApp() {
             val authState by authViewModel.uiState.collectAsStateWithLifecycle()
             val syncStatusViewModel: AppSyncStatusViewModel = koinViewModel()
             val syncStatus by syncStatusViewModel.uiState.collectAsStateWithLifecycle()
-            var destination by remember { mutableStateOf(MemberDestination.Profile) }
+
+            // 创建导航返回栈 - 使用 rememberNavBackStack
+            val backStack = rememberNavBackStack(
+                if (authState.session.isAuthenticated) AppRoute.Profile else AppRoute.Auth,
+                configuration = SavedStateConfiguration {
+                    serializersModule = appSerializersModule
+                },
+            )
+
             var showSyncIssues by remember { mutableStateOf(false) }
+
             LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
                 syncStatusViewModel.onAction(AppSyncStatusAction.RequestSync)
             }
+
+            // 登录状态变化时重置导航
             LaunchedEffect(authState.session.isAuthenticated) {
-                if (!authState.session.isAuthenticated) {
-                    destination = MemberDestination.Profile
+                if (authState.session.isAuthenticated) {
+                    // 登录后，清空栈并跳转到 Profile
+                    backStack.clear()
+                    backStack.add(AppRoute.Profile)
+                } else {
+                    // 登出后，清空栈并跳转到 Auth
+                    backStack.clear()
+                    backStack.add(AppRoute.Auth)
                     showSyncIssues = false
                 }
             }
-            if (authState.session.isAuthenticated) {
-                val onLogout = { authViewModel.onAction(MemberAuthUiAction.Logout) }
-                Box(modifier = Modifier.fillMaxSize()) {
-                    Column(modifier = Modifier.fillMaxSize()) {
+
+            val onLogout = { authViewModel.onAction(MemberAuthUiAction.Logout) }
+
+            Box(modifier = Modifier.fillMaxSize()) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    if (authState.session.isAuthenticated) {
                         AppSyncStatusBar(
                             state = syncStatus,
                             onOpenIssues = { showSyncIssues = true },
@@ -71,66 +90,41 @@ fun RuoYiApp() {
                                 syncStatusViewModel.onAction(AppSyncStatusAction.RequestSync)
                             },
                         )
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f),
-                        ) {
-                            when (destination) {
-                                MemberDestination.Profile -> MemberProfileRoute(
-                                    onOpenLevels = { destination = MemberDestination.Levels },
-                                    onOpenAddresses = { destination = MemberDestination.Addresses },
-                                    onOpenBenefits = { destination = MemberDestination.Benefits },
-                                    onLogout = onLogout,
-                                )
-
-                                MemberDestination.Levels -> MemberLevelRoute(
-                                    onBack = { destination = MemberDestination.Profile },
-                                    onLogout = onLogout,
-                                )
-
-                                MemberDestination.Addresses -> MemberAddressRoute(
-                                    onBack = { destination = MemberDestination.Profile },
-                                )
-
-                                MemberDestination.Benefits -> MemberBenefitsRoute(
-                                    onBack = { destination = MemberDestination.Profile },
-                                )
-                            }
-                        }
                     }
-                    if (showSyncIssues) {
-                        AppSyncIssuesSheet(
-                            state = syncStatus,
-                            onDismiss = { showSyncIssues = false },
-                            onOpenIssue = { issueKey ->
-                                val issueDestination = when (issueKey) {
-                                    MEMBER_ADDRESS_SYNC_ISSUE_KEY -> MemberDestination.Addresses
-                                    MEMBER_PROFILE_SYNC_ISSUE_KEY -> MemberDestination.Profile
-                                    MEMBER_SIGN_IN_SYNC_ISSUE_KEY -> MemberDestination.Benefits
-                                    else -> null
-                                }
-                                if (issueDestination != null) {
-                                    showSyncIssues = false
-                                    destination = issueDestination
-                                }
-                            },
-                            onRequestSync = {
-                                syncStatusViewModel.onAction(AppSyncStatusAction.RequestSync)
-                            },
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                    ) {
+                        AppNavDisplay(
+                            backStack = backStack,
+                            authViewModel = authViewModel,
+                            onLogout = onLogout,
                         )
                     }
                 }
-            } else {
-                MemberAuthRoute(viewModel = authViewModel)
+                if (authState.session.isAuthenticated && showSyncIssues) {
+                    AppSyncIssuesSheet(
+                        state = syncStatus,
+                        onDismiss = { showSyncIssues = false },
+                        onOpenIssue = { issueKey ->
+                            val route = when (issueKey) {
+                                MEMBER_ADDRESS_SYNC_ISSUE_KEY -> AppRoute.Addresses
+                                MEMBER_PROFILE_SYNC_ISSUE_KEY -> AppRoute.Profile
+                                MEMBER_SIGN_IN_SYNC_ISSUE_KEY -> AppRoute.Benefits
+                                else -> null
+                            }
+                            if (route != null) {
+                                showSyncIssues = false
+                                backStack.add(route)
+                            }
+                        },
+                        onRequestSync = {
+                            syncStatusViewModel.onAction(AppSyncStatusAction.RequestSync)
+                        },
+                    )
+                }
             }
         }
     }
-}
-
-private enum class MemberDestination {
-    Profile,
-    Levels,
-    Addresses,
-    Benefits,
 }
