@@ -34,17 +34,6 @@ class MemberProfileSyncIssueClassifier : SyncIssueClassifier {
             command.aggregateId?.toLongOrNull() == command.userId
 }
 
-class MemberSignInSyncIssueClassifier : SyncIssueClassifier {
-    override val issueKey: String = MEMBER_SIGN_IN_RESOURCE
-
-    override fun matchesConflict(conflict: SyncConflict): Boolean = false
-
-    override fun matchesRejected(command: OutboxCommand): Boolean =
-        command.aggregateType == issueKey &&
-            command.operation == MEMBER_SIGN_IN_CREATE &&
-            command.aggregateId?.toLongOrNull() == command.userId
-}
-
 internal const val MEMBER_ADDRESS_ISSUE_KEY = MemberAddressSyncContract.RESOURCE
 internal const val MEMBER_PROFILE_ISSUE_KEY = MemberProfileSyncContract.RESOURCE
 

@@ -11,6 +11,7 @@ import im.hikaru.ruoyi.contracts.app.member.MemberSignInSummaryResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.request.post
 
 interface MemberSignInRemoteGateway {
     suspend fun signInConfigs(): List<MemberSignInConfigResponse>
@@ -18,6 +19,8 @@ interface MemberSignInRemoteGateway {
     suspend fun signInSummary(): MemberSignInSummaryResponse
 
     suspend fun signInRecordPage(pageNo: Int, pageSize: Int): MemberSignInRecordPage
+
+    suspend fun createSignIn(): MemberSignInSummaryResponse
 }
 
 class MemberBenefitsRemoteDataSource(
@@ -52,6 +55,10 @@ class MemberBenefitsRemoteDataSource(
             parameter("pageNo", pageNo)
             parameter("pageSize", pageSize)
         }
+        .requireApiData()
+
+    override suspend fun createSignIn(): MemberSignInSummaryResponse = client
+        .post(url("/app-api/member/sign-in/record/create"))
         .requireApiData()
 
     private fun url(path: String): String = "${apiConfig.baseUrl.trimEnd('/')}$path"

@@ -788,42 +788,8 @@ navigation: route type, deep-link resolution outcome
 
 当前已完成地址 create/update/delete 验证切片：后端具备 `commandId` 幂等、`baseVersion` 校验、
 真实 ID 回执、冲突快照和 change record；客户端已实现负数临时 ID、tombstone、回执与业务表原子
-提交，并覆盖“保留本地/采用服务端”、拒绝、重试、进程恢复和待处理命令合并。地址页已开放离线
+提交，并覆盖”保留本地/采用服务端”、拒绝、重试、进程恢复和待处理命令合并。地址页已开放离线
 新增、编辑、删除、地区选择、冲突双版本展示和解决操作。
-
-### Phase C: pull sync and lifecycle
-
-`sync_cursor`、Changes API、地址 pull handler、change/cursor 原子事务、change retention watermark
-以及 cursor 过期全量重建已经完成。当前 pull 在遇到同聚合活跃 Outbox 命令时停住 cursor；资源
-重建则在存在任一活跃地址命令时阻塞。全局同步状态条和问题面板已经汇总 pending、retry、
-rejected 与 conflict，并可将地址冲突定位到业务页面；App 前台恢复、三平台网络恢复和 WebSocket
-变化提示已经接入公共 Coordinator。Android/iOS 系统 Push 同样只解析
-`sync-change + resource + cursor` 并唤醒 Coordinator，不直接写 Room 或推进 cursor；服务端在事务
-提交后的 notifier 链路中通过 FCM HTTP v1 发送，并按 tenant/member scope 选择设备。
-`ScheduledSyncRunner` 可以等待公共执行循环的批次结果；Android 已通过唯一
-WorkManager 周期任务接入联网约束和指数退避，JVM 已接入应用级周期调度与退出清理。
-Android 使用 Internet capability、JVM 使用活动网络接口轮询、iOS 使用 `NWPathMonitor` 提供
-potentially available 信号；三者都只负责唤醒 Coordinator，不作为跳过真实网络请求的门禁。
-服务端在 change record 事务提交后通过现有 WebSocket sender 发送 `resource + cursor`，客户端收到
-`sync-change` 后仍执行完整 Changes API 拉取。broker envelope 携带 tenantId，确保多实例消费节点
-恢复与本地 sender 相同的租户过滤上下文。
-地址 rejected command 已接入全局汇总与业务页恢复：重新编辑创建新命令并原子解决旧拒绝，放弃
-修改则用服务端快照恢复业务表。未知资源保留问题记录并提示升级，不在 core 层猜测业务回滚方式。
-
-下一步：
-
-1. 在 macOS/Xcode 和移动真机完成 Firebase/APNs、签名、后台唤醒与 Changes API 的端到端验证。
-2. iOS 在工具链和系统调度能力允许时接入 BGTaskScheduler，补充 Push 之外的周期 best-effort 调度。
-3. 新离线资源必须随业务 Handler 一并提供 rejected/conflict 恢复映射；未知资源继续安全保留记录。
-
-iOS 的 `NWPathMonitor` 源码已由独立 Kotlin/Native 编译探针验证；完整 shared iOS 构建仍在业务源码
-编译前受 Room Native KSP 阻塞。该限制不改变网络信号的提示语义，也不能据此宣称 iOS 数据库或
-运行时门禁已经通过。
-
-### Phase D: controlled expansion
-
-地址、资料和签到已经采用已验证模式；后续只将其扩展到满足接入门禁的普通业务写入。支付、密码、
-验证码、社交授权和高风险管理操作继续保持在线模式，除非各自完成独立的权威性与冲突设计。
 
 ### Phase E: module extraction when justified
 

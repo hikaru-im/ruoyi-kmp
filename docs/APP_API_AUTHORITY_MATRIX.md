@@ -81,7 +81,7 @@
 | `GET /member/point/record/page` | `CACHED_READ` | `member_point_records` |
 | `GET /member/sign-in/config/list` | `CACHED_READ` | `member_sign_in_configs` |
 | `GET /member/sign-in/record/get-summary` | `CACHED_READ` | `member_sign_in_summaries` |
-| `POST /member/sign-in/record/create` | `OUTBOX_IMMEDIATE`（已启用） | 先持久化 `member-sign-in/create` 并立即同步；`Asia/Shanghai` 跨日命令确定性拒绝；同日唯一奖励；CRUD 仍可在线调用 |
+| `POST /member/sign-in/record/create` | `ONLINE_COMMAND` | 必须在线执行；服务端验证时间（防跨日作弊）、GPS位置（如有）和同日唯一性；确认后刷新本地缓存 |
 | `GET /member/sign-in/record/page` | `CACHED_READ` | `member_sign_in_records` |
 
 ## Social Accounts
@@ -116,9 +116,21 @@ Member 同步白名单的稳定 resource、operation 和客户端需识别的业
 字符串。通用 envelope 由 `contracts/src/sync/SyncContracts.kt` 定义，并通过 Jackson 与
 kotlinx.serialization 的跨序列化器测试保持 wire 兼容。
 
+**白名单机制：** 服务端通过 `SyncCommandWhitelist` 显式控制哪些操作允许离线排队和延迟同步。只有列入白名单的操作才能通过 `/sync/commands` 执行；未列入的操作会收到 `SYNC_NOT_ALLOWED` 错误。当前白名单：
+
+- ✅ `member-address/create|update|delete` — 个人地址管理
+- ✅ `member-profile/update` — 个人资料编辑
+- ❌ `member-sign-in/create` — 已从白名单移除，必须使用在线命令
+
+添加新操作到白名单前必须确认：
+1. 是个人数据管理，不涉及库存、配额或外部系统
+2. 容忍 7 天内的同步延迟
+3. 冲突可通过 KeepLocal/UseServer 人工解决
+4. 不需要防作弊或实时验证（时间窗口、GPS、唯一性）
+
 | API | 模式 | 约束 |
 | --- | --- | --- |
-| `POST /sync/commands` | `ONLINE_COMMAND` | 传输已持久化的白名单 Outbox 命令；服务端按认证 scope 和 `commandId` 幂等处理，冲突回执包含服务端版本与快照 |
+| `POST /sync/commands` | `ONLINE_COMMAND` | 传输已持久化的**白名单** Outbox 命令；服务端按认证 scope 和 `commandId` 幂等处理，冲突回执包含服务端版本与快照；非白名单操作返回 `SYNC_NOT_ALLOWED` |
 | `GET /sync/changes` | `CACHED_READ` | 按资源和稳定 cursor 拉取；过期时按 resetCursor 原子重建快照；业务 change 与 cursor 同事务提交 |
 
 ## Implementation Order

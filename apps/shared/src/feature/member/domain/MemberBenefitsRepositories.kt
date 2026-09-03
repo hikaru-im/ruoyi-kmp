@@ -31,41 +31,19 @@ interface MemberSignInRepository {
 
     fun observeRecords(): Flow<List<MemberSignInRecord>>
 
-    fun observeCommandState(): Flow<MemberSignInCommandState>
-
     suspend fun refresh(
         pageNo: Int = 1,
         pageSize: Int = 20,
         force: Boolean = false,
     ): MemberSignInRefreshOutcome
 
-    suspend fun queueSignIn(): MemberSignInWriteOutcome
-
-    suspend fun dismissRejected(commandId: String): MemberSignInDismissOutcome
+    suspend fun signIn(): MemberSignInWriteOutcome
 }
-
-data class MemberSignInCommandState(
-    val pending: Boolean = false,
-    val rejected: MemberSignInRejectedCommand? = null,
-)
-
-data class MemberSignInRejectedCommand(
-    val commandId: String,
-    val requestedDate: String,
-    val reason: String,
-)
 
 sealed interface MemberSignInWriteOutcome {
-    data object Queued : MemberSignInWriteOutcome
-    data object AlreadyPending : MemberSignInWriteOutcome
+    data class Success(val summary: MemberSignInSummary) : MemberSignInWriteOutcome
     data object AlreadySigned : MemberSignInWriteOutcome
     data class Failed(val error: DataError) : MemberSignInWriteOutcome
-}
-
-sealed interface MemberSignInDismissOutcome {
-    data object Resolved : MemberSignInDismissOutcome
-    data object NotFound : MemberSignInDismissOutcome
-    data class Failed(val error: DataError) : MemberSignInDismissOutcome
 }
 
 sealed interface MemberPageRefreshOutcome {

@@ -41,11 +41,8 @@ import im.hikaru.ruoyi.client.feature.member.data.sync.MemberAddressSyncPullHand
 import im.hikaru.ruoyi.client.feature.member.data.sync.MemberProfileOutboxHandler
 import im.hikaru.ruoyi.client.feature.member.data.sync.MemberProfileSyncConflictHandler
 import im.hikaru.ruoyi.client.feature.member.data.sync.MemberProfileSyncPullHandler
-import im.hikaru.ruoyi.client.feature.member.data.sync.MemberSignInOutboxHandler
-import im.hikaru.ruoyi.client.feature.member.data.sync.MemberSignInSyncPullHandler
 import im.hikaru.ruoyi.client.feature.member.data.sync.MemberAddressSyncIssueClassifier
 import im.hikaru.ruoyi.client.feature.member.data.sync.MemberProfileSyncIssueClassifier
-import im.hikaru.ruoyi.client.feature.member.data.sync.MemberSignInSyncIssueClassifier
 import im.hikaru.ruoyi.client.core.sync.OutboxCommandHandler
 import im.hikaru.ruoyi.client.core.sync.SyncConflictHandler
 import im.hikaru.ruoyi.client.core.sync.SyncIssueClassifier
@@ -108,11 +105,8 @@ internal fun memberModule(): Module = module {
     single<OutboxCommandHandler> { MemberProfileOutboxHandler(get(), get()) }
     single<SyncConflictHandler> { MemberProfileSyncConflictHandler(get()) }
     single<SyncPullHandler> { MemberProfileSyncPullHandler(get(), get(), get()) }
-    single<OutboxCommandHandler> { MemberSignInOutboxHandler(get()) }
-    single<SyncPullHandler> { MemberSignInSyncPullHandler(get(), get(), get(), get()) }
     single<SyncIssueClassifier> { MemberAddressSyncIssueClassifier() }
     single<SyncIssueClassifier> { MemberProfileSyncIssueClassifier() }
-    single<SyncIssueClassifier> { MemberSignInSyncIssueClassifier() }
 
     single<MemberLevelRepository> { MemberLevelRepositoryImpl(get(), get(), get()) }
     single<MemberAddressRepository> {

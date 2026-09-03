@@ -3,7 +3,6 @@ package im.hikaru.ruoyi.client.app.sync
 import im.hikaru.ruoyi.client.core.error.DataError
 import im.hikaru.ruoyi.contracts.app.member.MemberAddressSyncContract
 import im.hikaru.ruoyi.contracts.app.member.MemberProfileSyncContract
-import im.hikaru.ruoyi.contracts.app.member.MemberSignInSyncContract
 
 data class AppSyncStatusUiState(
     val hasActiveScope: Boolean = false,
@@ -45,4 +44,3 @@ enum class AppSyncStatusAction {
 
 internal const val MEMBER_ADDRESS_SYNC_ISSUE_KEY = MemberAddressSyncContract.RESOURCE
 internal const val MEMBER_PROFILE_SYNC_ISSUE_KEY = MemberProfileSyncContract.RESOURCE
-internal const val MEMBER_SIGN_IN_SYNC_ISSUE_KEY = MemberSignInSyncContract.RESOURCE

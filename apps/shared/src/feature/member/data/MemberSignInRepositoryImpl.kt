@@ -1,34 +1,21 @@
 package im.hikaru.ruoyi.client.feature.member.data
 
 import im.hikaru.ruoyi.client.core.error.DataError
-import im.hikaru.ruoyi.client.core.error.DataException
 import im.hikaru.ruoyi.client.core.error.ValidationReason
 import im.hikaru.ruoyi.client.core.error.toDataError
 import im.hikaru.ruoyi.client.core.refresh.KeyedRefreshCoordinator
 import im.hikaru.ruoyi.client.core.refresh.RefreshAttempt
 import im.hikaru.ruoyi.client.core.session.AppSessionManager
 import im.hikaru.ruoyi.client.core.session.AppTenantState
-import im.hikaru.ruoyi.client.core.sync.AppClock
-import im.hikaru.ruoyi.client.core.sync.LocalWriteTransaction
-import im.hikaru.ruoyi.client.core.sync.NewOutboxCommand
-import im.hikaru.ruoyi.client.core.sync.OutboxScope
-import im.hikaru.ruoyi.client.core.sync.local.OutboxCommandDao
-import im.hikaru.ruoyi.client.core.sync.local.OutboxCommandEntity
 import im.hikaru.ruoyi.client.feature.member.data.local.MemberSignInConfigDao
 import im.hikaru.ruoyi.client.feature.member.data.local.MemberSignInRecordDao
 import im.hikaru.ruoyi.client.feature.member.data.local.MemberSignInSummaryDao
 import im.hikaru.ruoyi.client.feature.member.data.local.toDomain
 import im.hikaru.ruoyi.client.feature.member.data.local.toEntity
 import im.hikaru.ruoyi.client.feature.member.data.remote.MemberSignInRemoteGateway
-import im.hikaru.ruoyi.client.feature.member.data.sync.MEMBER_SIGN_IN_CREATE
-import im.hikaru.ruoyi.client.feature.member.data.sync.MEMBER_SIGN_IN_RESOURCE
-import im.hikaru.ruoyi.client.feature.member.data.sync.MemberSignInCommandPayload
-import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInCommandState
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInConfig
-import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInDismissOutcome
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInRecord
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInRefreshOutcome
-import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInRejectedCommand
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInRepository
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInSummary
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInWriteOutcome
@@ -39,11 +26,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
-import kotlin.time.Instant
 import kotlin.time.Duration.Companion.minutes
 
 class MemberSignInRepositoryImpl(
@@ -53,13 +35,9 @@ class MemberSignInRepositoryImpl(
     private val remote: MemberSignInRemoteGateway,
     private val tenantState: AppTenantState,
     private val sessionManager: AppSessionManager,
-    private val localWriteTransaction: LocalWriteTransaction,
-    private val outboxDao: OutboxCommandDao,
-    private val clock: AppClock,
 ) : MemberSignInRepository {
     private val refreshCoordinator = KeyedRefreshCoordinator<SignInRefreshKey>()
     private val cacheDuration = 5.minutes
-    private val json = Json { ignoreUnknownKeys = true }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun observeConfigs(): Flow<List<MemberSignInConfig>> = tenantState.tenantId
@@ -106,104 +84,36 @@ class MemberSignInRepositoryImpl(
         }
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    override fun observeCommandState(): Flow<MemberSignInCommandState> = observeUserKey()
-        .flatMapLatest { key ->
-            if (key == null) {
-                flowOf(MemberSignInCommandState())
-            } else {
-                combine(
-                    outboxDao.observeActiveForAggregate(
-                        key.tenantId,
-                        key.userId,
-                        MEMBER_SIGN_IN_RESOURCE,
-                        key.userId.toString(),
-                    ),
-                    outboxDao.observeRejected(key.tenantId, key.userId),
-                ) { active, rejected ->
-                    MemberSignInCommandState(
-                        pending = active != null,
-                        rejected = rejected.firstNotNullOfOrNull(::toRejectedCommand),
-                    )
-                }
-            }
-        }
-
-    override suspend fun queueSignIn(): MemberSignInWriteOutcome {
+    override suspend fun signIn(): MemberSignInWriteOutcome {
         val key = currentUserKey()
             ?: return MemberSignInWriteOutcome.Failed(
                 DataError.Validation(ValidationReason.AUTHENTICATION_REQUIRED),
             )
+
+        // Check local cache first
         if (summaryDao.get(key.tenantId, key.userId)?.todaySignIn == true) {
             return MemberSignInWriteOutcome.AlreadySigned
         }
-        if (outboxDao.countActiveForAggregate(
-                key.tenantId,
-                key.userId,
-                MEMBER_SIGN_IN_RESOURCE,
-                key.userId.toString(),
-            ) > 0
-        ) {
-            return MemberSignInWriteOutcome.AlreadyPending
-        }
-        val requestedDate = Instant.fromEpochMilliseconds(clock.nowMillis())
-            .toLocalDateTime(BUSINESS_TIME_ZONE)
-            .date
-            .toString()
-        return try {
-            localWriteTransaction.commitLatest(
-                scope = OutboxScope(key.tenantId, key.userId),
-                command = NewOutboxCommand(
-                    aggregateType = MEMBER_SIGN_IN_RESOURCE,
-                    aggregateId = key.userId.toString(),
-                    operation = MEMBER_SIGN_IN_CREATE,
-                    payload = Json.encodeToString(MemberSignInCommandPayload(requestedDate)),
-                    baseVersion = null,
-                ),
-            ) {
-                outboxDao.markRejectedResolvedForAggregate(
-                    tenantId = key.tenantId,
-                    userId = key.userId,
-                    aggregateType = MEMBER_SIGN_IN_RESOURCE,
-                    aggregateId = key.userId.toString(),
-                    updatedAt = clock.nowMillis(),
-                )
-            }
-            MemberSignInWriteOutcome.Queued
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (failure: DataException) {
-            if (failure.error == DataError.Remote.CONFLICT) {
-                MemberSignInWriteOutcome.AlreadyPending
-            } else {
-                MemberSignInWriteOutcome.Failed(failure.error)
-            }
-        } catch (failure: Exception) {
-            MemberSignInWriteOutcome.Failed(failure.toDataError())
-        }
-    }
 
-    override suspend fun dismissRejected(commandId: String): MemberSignInDismissOutcome {
-        val key = currentUserKey()
-            ?: return MemberSignInDismissOutcome.Failed(
-                DataError.Validation(ValidationReason.AUTHENTICATION_REQUIRED),
-            )
         return try {
-            if (outboxDao.markRejectedResolved(
-                    key.tenantId,
-                    key.userId,
-                    commandId,
-                    clock.nowMillis(),
-                ) == 1
-            ) {
-                MemberSignInDismissOutcome.Resolved
-            } else {
-                MemberSignInDismissOutcome.NotFound
-            }
+            // Call server directly and wait for result
+            val summaryResponse = remote.createSignIn()
+            val summaryEntity = summaryResponse.toEntity(key.tenantId, key.userId)
+
+            // Cache the confirmed result
+            summaryDao.upsert(summaryEntity)
+
+            MemberSignInWriteOutcome.Success(summaryEntity.toDomain())
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (failure: Exception) {
-            MemberSignInDismissOutcome.Failed(failure.toDataError())
+            val error = failure.toDataError()
+            // Server rejected, possibly already signed
+            if (error is DataError.Remote && error == DataError.Remote.CONFLICT) {
+                MemberSignInWriteOutcome.AlreadySigned
+            } else {
+                MemberSignInWriteOutcome.Failed(error)
+            }
         }
     }
 
@@ -290,44 +200,12 @@ class MemberSignInRepositoryImpl(
         }
     }
 
-    private fun observeUserKey(): Flow<SignInUserKey?> = combine(
-        tenantState.tenantId,
-        sessionManager.session,
-    ) { tenantId, session ->
-        if (tenantId == null || !session.isAuthenticated) {
-            null
-        } else {
-            session.user?.id?.let { userId -> SignInUserKey(tenantId, userId) }
-        }
-    }
-
     private fun currentUserKey(): SignInUserKey? {
         val tenantId = tenantState.tenantId.value ?: return null
         val session = sessionManager.current()
         return session.user?.id
             ?.takeIf { session.isAuthenticated }
             ?.let { userId -> SignInUserKey(tenantId, userId) }
-    }
-
-    private fun toRejectedCommand(command: OutboxCommandEntity): MemberSignInRejectedCommand? {
-        if (command.aggregateType != MEMBER_SIGN_IN_RESOURCE ||
-            command.operation != MEMBER_SIGN_IN_CREATE ||
-            command.aggregateId != command.userId.toString()
-        ) {
-            return null
-        }
-        val payload = runCatching {
-            json.decodeFromString(MemberSignInCommandPayload.serializer(), command.payload)
-        }.getOrNull() ?: return null
-        return MemberSignInRejectedCommand(
-            commandId = command.commandId,
-            requestedDate = payload.requestedDate,
-            reason = command.lastError ?: "COMMAND_REJECTED",
-        )
-    }
-
-    private companion object {
-        val BUSINESS_TIME_ZONE = TimeZone.of("Asia/Shanghai")
     }
 }
 

@@ -77,7 +77,7 @@ System 只提供 App 真正需要的启动或表单基础数据，不承载字�
 | GET | `/app-api/member/point/record/page` | Member 登录 | **P2，已落地 Room 分页快照** |
 | GET | `/app-api/member/sign-in/config/list` | 公开 | **P2，已落地 Room 快照** |
 | GET | `/app-api/member/sign-in/record/get-summary` | Member 登录 | **P2，已落地 Room 快照** |
-| POST | `/app-api/member/sign-in/record/create` | Member 登录 | P3，待 outbox |
+| POST | `/app-api/member/sign-in/record/create` | Member 登录 | **P3，在线命令已接入，服务端实时验证时间和唯一性** |
 | GET | `/app-api/member/sign-in/record/page` | Member 登录 | **P2，已落地 Room 分页快照** |
 
 ### Social accounts（5）

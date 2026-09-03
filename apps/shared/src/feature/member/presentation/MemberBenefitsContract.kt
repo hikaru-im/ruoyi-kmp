@@ -6,7 +6,6 @@ import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInConfig
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInCommandState
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInRecord
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInSummary
-import im.hikaru.ruoyi.contracts.app.member.MemberSignInSyncContract
 
 data class MemberBenefitsUiState(
     val initialized: Boolean = false,
@@ -41,5 +40,6 @@ sealed interface MemberBenefitsUiAction {
     data object DismissSignInOperation : MemberBenefitsUiAction
 }
 
-internal const val SIGN_IN_DATE_NOT_CURRENT = MemberSignInSyncContract.ERROR_DATE_NOT_CURRENT
-internal const val SIGN_IN_ALREADY_COMPLETED = MemberSignInSyncContract.ERROR_ALREADY_COMPLETED
+// 签到业务错误码（在线签到使用）
+internal const val SIGN_IN_DATE_NOT_CURRENT = "SIGN_IN_DATE_NOT_CURRENT"
+internal const val SIGN_IN_ALREADY_COMPLETED = "SIGN_IN_ALREADY_COMPLETED"

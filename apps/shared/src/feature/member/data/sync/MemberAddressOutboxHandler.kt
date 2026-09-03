@@ -84,10 +84,20 @@ class MemberAddressOutboxHandler(
                 serverVersion = result.serverVersion,
                 serverPayload = result.serverPayload?.toString(),
             )
-            SyncCommandOutcome.REJECTED -> OutboxPushResult.Rejected(
-                DataError.Remote.BAD_REQUEST,
-                result.errorCode ?: "COMMAND_REJECTED",
-            )
+            SyncCommandOutcome.REJECTED -> {
+                // ✅ 特殊处理：SYNC_NOT_ALLOWED 表示操作不在服务端白名单
+                // 这是框架配置错误，不是用户错误
+                when (result.errorCode) {
+                    "SYNC_NOT_ALLOWED" -> OutboxPushResult.Rejected(
+                        DataError.Local.UNKNOWN,
+                        "SYNC_NOT_ALLOWED: ${command.aggregateType}/${command.operation} not in server whitelist",
+                    )
+                    else -> OutboxPushResult.Rejected(
+                        DataError.Remote.BAD_REQUEST,
+                        result.errorCode ?: "COMMAND_REJECTED",
+                    )
+                }
+            }
         }
     }
 
