@@ -1,4 +1,4 @@
-apply: [../module-templates/kmp.module-template.yaml]
+apply: [../kmp.module-template.yaml]
 
 product:
   type: kmp/lib

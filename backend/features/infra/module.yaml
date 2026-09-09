@@ -1,4 +1,4 @@
-apply: [../../../module-templates/backend.module-template.yaml]
+apply: [../../backend.module-template.yaml]
 
 product: jvm/lib
 

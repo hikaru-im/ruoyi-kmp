@@ -164,7 +164,7 @@ ruoyi-kmp/
 **理由**：
 1. `common`、`framework`、`features`、`server` 的依赖方向清晰，并与现有 KMP 客户端隔离。
 2. 原 starter 自动配置合并进 `backend/framework`，业务模块仍保持独立编译和 OpenAPI 分组。
-3. `module-templates/backend.module-template.yaml` 复用公共 Kotlin/Spring 配置，避免业务模块重复声明。
+3. `backend/backend.module-template.yaml` 复用公共 Kotlin/Spring 配置，避免业务模块重复声明。
 
 ---
 
