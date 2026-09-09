@@ -37,7 +37,12 @@ private fun DataError.isRetryableScheduledSyncFailure(): Boolean = when (this) {
     DataError.Remote.FORBIDDEN,
     DataError.Remote.NOT_FOUND,
     DataError.Remote.CONFLICT,
+    DataError.Remote.SYNC_CONFLICT,
+    DataError.Remote.SYNC_NOT_ALLOWED,
+    DataError.Remote.SYNC_REJECTED,
     DataError.Remote.PAYLOAD_TOO_LARGE,
     DataError.Remote.SERIALIZATION,
+    DataError.Local.SYNC_COMMAND_INVALID,
+    DataError.Local.SYNC_RECEIPT_INVALID,
     -> false
 }

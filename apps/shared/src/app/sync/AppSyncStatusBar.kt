@@ -166,11 +166,6 @@ private fun AppSyncIssueGroup.presentation(): SyncIssuePresentation = when (issu
         rejectedDescription = "项修改未提交",
         openable = true,
     )
-    MEMBER_SIGN_IN_SYNC_ISSUE_KEY -> SyncIssuePresentation(
-        title = "会员签到",
-        rejectedDescription = "项签到请求未完成",
-        openable = true,
-    )
     else -> SyncIssuePresentation(
         title = "其他业务数据",
         rejectedDescription = "项数据未提交",

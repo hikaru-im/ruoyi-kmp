@@ -1,11 +1,7 @@
 package im.hikaru.ruoyi.client.feature.member.data.sync
 
-import im.hikaru.ruoyi.client.core.error.DataError
-import im.hikaru.ruoyi.client.core.error.DataException
-import im.hikaru.ruoyi.client.core.error.ValidationReason
+import im.hikaru.ruoyi.client.core.sync.AbstractSyncPullHandler
 import im.hikaru.ruoyi.client.core.sync.OutboxScope
-import im.hikaru.ruoyi.client.core.sync.PreparedSyncReset
-import im.hikaru.ruoyi.client.core.sync.SyncPullHandler
 import im.hikaru.ruoyi.client.core.sync.local.OutboxCommandDao
 import im.hikaru.ruoyi.client.feature.member.data.local.MemberProfileDao
 import im.hikaru.ruoyi.client.feature.member.data.local.MemberProfileEntity
@@ -13,70 +9,54 @@ import im.hikaru.ruoyi.client.feature.member.data.remote.MemberProfileRemoteGate
 import im.hikaru.ruoyi.contracts.app.member.MemberProfileResponse
 import im.hikaru.ruoyi.contracts.app.member.MemberProfileSyncContract
 import im.hikaru.ruoyi.contracts.sync.SyncChange
-import im.hikaru.ruoyi.contracts.sync.SyncChangeOperation
-import kotlinx.serialization.json.Json
 
 class MemberProfileSyncPullHandler(
     private val profileDao: MemberProfileDao,
-    private val outboxDao: OutboxCommandDao,
+    outboxDao: OutboxCommandDao,
     private val remote: MemberProfileRemoteGateway,
-) : SyncPullHandler {
-    private val json = Json { ignoreUnknownKeys = true }
+) : AbstractSyncPullHandler(outboxDao) {
 
-    override val resource: String = RESOURCE
+    override val resource: String = MemberProfileSyncContract.RESOURCE
 
-    override suspend fun apply(scope: OutboxScope, change: SyncChange): Boolean {
+    override suspend fun fetchCurrent(scope: OutboxScope, change: SyncChange): MemberProfileEntity? {
         val userId = change.aggregateId.toLongOrNull()
             ?.takeIf { it == scope.userId }
             ?: invalidChange()
-        if (outboxDao.countActiveForAggregate(
-                tenantId = scope.tenantId,
-                userId = scope.userId,
-                aggregateType = RESOURCE,
-                aggregateId = change.aggregateId,
-            ) > 0
-        ) {
-            return false
-        }
+        return profileDao.get(scope.tenantId, userId)
+    }
 
-        val current = profileDao.get(scope.tenantId, userId)
-        if (current != null && current.profileVersion > change.aggregateVersion) return true
-        when (change.operation) {
-            SyncChangeOperation.UPSERT -> {
-                val response = runCatching {
-                    json.decodeFromJsonElement(MemberProfileResponse.serializer(), change.payload)
-                }.getOrElse { invalidChange() }
-                val version = response.profileVersion ?: invalidChange()
-                if (response.id != userId || version != change.aggregateVersion) invalidChange()
-                profileDao.upsert(response.toEntity(scope, current, version))
-            }
-            SyncChangeOperation.DELETE -> profileDao.delete(scope.tenantId, userId)
-        }
+    override fun shouldSkipDueToVersion(current: Any, changeVersion: Long): Boolean {
+        require(current is MemberProfileEntity)
+        return current.profileVersion > changeVersion
+    }
+
+    override suspend fun applyUpsert(scope: OutboxScope, change: SyncChange, current: Any?): Boolean {
+        val response = runCatching {
+            json.decodeFromJsonElement(MemberProfileResponse.serializer(), change.payload)
+        }.getOrElse { invalidChange() }
+        val version = response.profileVersion ?: invalidChange()
+        if (response.id != scope.userId || version != change.aggregateVersion) invalidChange()
+        profileDao.upsert(response.toEntity(scope, current as? MemberProfileEntity, version))
         return true
     }
 
-    override suspend fun prepareReset(scope: OutboxScope): PreparedSyncReset {
-        if (hasActiveCommands(scope)) return PreparedSyncReset { false }
+    override suspend fun applyDelete(scope: OutboxScope, change: SyncChange): Boolean {
+        val userId = change.aggregateId.toLongOrNull() ?: invalidChange()
+        profileDao.delete(scope.tenantId, userId)
+        return true
+    }
+
+    override suspend fun fetchSnapshot(scope: OutboxScope): MemberProfileEntity {
         val response = remote.fetchProfile()
         val userId = response.id?.takeIf { it == scope.userId } ?: invalidSnapshot()
         val version = response.profileVersion?.takeIf { it > 0 } ?: invalidSnapshot()
-        val snapshot = response.toEntity(scope, current = null, version = version)
-        return PreparedSyncReset {
-            if (hasActiveCommands(scope)) {
-                false
-            } else {
-                profileDao.upsert(snapshot.copy(userId = userId))
-                true
-            }
-        }
+        return response.toEntity(scope, current = null, version = version).copy(userId = userId)
     }
 
-    private suspend fun hasActiveCommands(scope: OutboxScope): Boolean =
-        outboxDao.countActiveForType(
-            tenantId = scope.tenantId,
-            userId = scope.userId,
-            aggregateType = RESOURCE,
-        ) > 0
+    override suspend fun applySnapshot(scope: OutboxScope, snapshot: Any) {
+        require(snapshot is MemberProfileEntity)
+        profileDao.upsert(snapshot)
+    }
 
     private fun MemberProfileResponse.toEntity(
         scope: OutboxScope,
@@ -99,18 +79,4 @@ class MemberProfileSyncPullHandler(
         levelValue = current?.levelValue ?: level?.level,
         levelIcon = current?.levelIcon ?: level?.icon,
     )
-
-    private fun invalidChange(): Nothing = throw DataException(
-        DataError.Validation(ValidationReason.INVALID_RESPONSE),
-        "Invalid member profile change",
-    )
-
-    private fun invalidSnapshot(): Nothing = throw DataException(
-        DataError.Validation(ValidationReason.INVALID_RESPONSE),
-        "Invalid member profile snapshot",
-    )
-
-    private companion object {
-        const val RESOURCE = MemberProfileSyncContract.RESOURCE
-    }
 }

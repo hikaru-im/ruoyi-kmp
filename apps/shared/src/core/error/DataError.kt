@@ -15,6 +15,9 @@ sealed interface DataError {
         TOO_MANY_REQUESTS,
         NO_INTERNET,
         PAYLOAD_TOO_LARGE,
+        SYNC_CONFLICT,
+        SYNC_NOT_ALLOWED,
+        SYNC_REJECTED,
         SERVER_ERROR,
         SERVICE_UNAVAILABLE,
         SERIALIZATION,
@@ -24,6 +27,8 @@ sealed interface DataError {
     enum class Local : DataError {
         DISK_FULL,
         NOT_FOUND,
+        SYNC_COMMAND_INVALID,
+        SYNC_RECEIPT_INVALID,
         UNKNOWN,
     }
 

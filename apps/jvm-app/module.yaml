@@ -4,7 +4,14 @@ dependencies:
   - ../shared
   - $compose.desktop.currentOs
   - org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.11.0
+  - org.jetbrains.jewel:jewel-int-ui-standalone:0.39.1-262.9437.29
+  - org.jetbrains.jewel:jewel-int-ui-decorated-window:0.39.1-262.9437.29
 
 
 settings:
   compose: enabled
+  jvm:
+    jdk:
+      version: 25
+      distributions: [jetbrains]
+      selectionMode: alwaysProvision

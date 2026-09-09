@@ -1,11 +1,7 @@
 package im.hikaru.ruoyi.client.feature.member.data.sync
 
-import im.hikaru.ruoyi.client.core.error.DataError
-import im.hikaru.ruoyi.client.core.error.DataException
-import im.hikaru.ruoyi.client.core.error.ValidationReason
+import im.hikaru.ruoyi.client.core.sync.AbstractSyncPullHandler
 import im.hikaru.ruoyi.client.core.sync.OutboxScope
-import im.hikaru.ruoyi.client.core.sync.PreparedSyncReset
-import im.hikaru.ruoyi.client.core.sync.SyncPullHandler
 import im.hikaru.ruoyi.client.core.sync.local.OutboxCommandDao
 import im.hikaru.ruoyi.client.feature.member.data.local.MemberAddressDao
 import im.hikaru.ruoyi.client.feature.member.data.local.MemberAddressEntity
@@ -13,62 +9,58 @@ import im.hikaru.ruoyi.client.feature.member.data.remote.MemberAddressRemoteGate
 import im.hikaru.ruoyi.contracts.app.member.MemberAddressResponse
 import im.hikaru.ruoyi.contracts.app.member.MemberAddressSyncContract
 import im.hikaru.ruoyi.contracts.sync.SyncChange
-import im.hikaru.ruoyi.contracts.sync.SyncChangeOperation
-import kotlinx.serialization.json.Json
 
 class MemberAddressSyncPullHandler(
     private val addressDao: MemberAddressDao,
-    private val outboxDao: OutboxCommandDao,
+    outboxDao: OutboxCommandDao,
     private val remote: MemberAddressRemoteGateway,
-) : SyncPullHandler {
-    private val json = Json { ignoreUnknownKeys = true }
+) : AbstractSyncPullHandler(outboxDao) {
 
-    override val resource: String = RESOURCE
+    override val resource: String = MemberAddressSyncContract.RESOURCE
 
-    override suspend fun apply(scope: OutboxScope, change: SyncChange): Boolean {
-        if (outboxDao.countActiveForAggregate(
+    override suspend fun fetchCurrent(scope: OutboxScope, change: SyncChange): MemberAddressEntity? {
+        val addressId = change.aggregateId.toLongOrNull() ?: invalidChange()
+        return addressDao.get(scope.tenantId, scope.userId, addressId)
+    }
+
+    override fun shouldSkipDueToVersion(current: Any, changeVersion: Long): Boolean {
+        require(current is MemberAddressEntity)
+        return current.version > changeVersion
+    }
+
+    override suspend fun applyUpsert(scope: OutboxScope, change: SyncChange, current: Any?): Boolean {
+        val response = runCatching {
+            json.decodeFromJsonElement(MemberAddressResponse.serializer(), change.payload)
+        }.getOrElse { invalidChange() }
+        val addressId = response.id ?: invalidChange()
+        val version = response.version ?: invalidChange()
+        if (addressId != change.aggregateId.toLongOrNull() || version != change.aggregateVersion) {
+            invalidChange()
+        }
+        addressDao.upsert(
+            MemberAddressEntity(
                 tenantId = scope.tenantId,
                 userId = scope.userId,
-                aggregateType = RESOURCE,
-                aggregateId = change.aggregateId,
-            ) > 0
-        ) {
-            return false
-        }
-
-        val addressId = change.aggregateId.toLongOrNull() ?: invalidChange()
-        val current = addressDao.get(scope.tenantId, scope.userId, addressId)
-        if (current != null && current.version > change.aggregateVersion) return true
-
-        when (change.operation) {
-            SyncChangeOperation.UPSERT -> {
-                val response = runCatching {
-                    json.decodeFromJsonElement(MemberAddressResponse.serializer(), change.payload)
-                }.getOrElse { invalidChange() }
-                val version = response.version ?: invalidChange()
-                if (response.id != addressId || version != change.aggregateVersion) invalidChange()
-                addressDao.upsert(
-                    MemberAddressEntity(
-                        tenantId = scope.tenantId,
-                        userId = scope.userId,
-                        addressId = addressId,
-                        name = response.name,
-                        mobile = response.mobile,
-                        areaId = response.areaId,
-                        areaName = response.areaName,
-                        detailAddress = response.detailAddress,
-                        defaultStatus = response.defaultStatus ?: false,
-                        version = version,
-                    ),
-                )
-            }
-            SyncChangeOperation.DELETE -> addressDao.delete(scope.tenantId, scope.userId, addressId)
-        }
+                addressId = addressId,
+                name = response.name,
+                mobile = response.mobile,
+                areaId = response.areaId,
+                areaName = response.areaName,
+                detailAddress = response.detailAddress,
+                defaultStatus = response.defaultStatus ?: false,
+                version = version,
+            ),
+        )
         return true
     }
 
-    override suspend fun prepareReset(scope: OutboxScope): PreparedSyncReset {
-        if (hasActiveCommands(scope)) return PreparedSyncReset { false }
+    override suspend fun applyDelete(scope: OutboxScope, change: SyncChange): Boolean {
+        val addressId = change.aggregateId.toLongOrNull() ?: invalidChange()
+        addressDao.delete(scope.tenantId, scope.userId, addressId)
+        return true
+    }
+
+    override suspend fun fetchSnapshot(scope: OutboxScope): List<MemberAddressEntity> {
         val items = remote.list().map { response ->
             val addressId = response.id ?: invalidSnapshot()
             val version = response.version ?: invalidSnapshot()
@@ -90,35 +82,14 @@ class MemberAddressSyncPullHandler(
         ) {
             invalidSnapshot()
         }
-        return PreparedSyncReset {
-            if (hasActiveCommands(scope)) {
-                false
-            } else {
-                addressDao.deleteAll(scope.tenantId, scope.userId)
-                addressDao.upsertAll(items)
-                true
-            }
-        }
+        return items
     }
 
-    private suspend fun hasActiveCommands(scope: OutboxScope): Boolean =
-        outboxDao.countActiveForType(
-            tenantId = scope.tenantId,
-            userId = scope.userId,
-            aggregateType = RESOURCE,
-        ) > 0
-
-    private fun invalidChange(): Nothing = throw DataException(
-        DataError.Validation(ValidationReason.INVALID_RESPONSE),
-        "Invalid member address change",
-    )
-
-    private fun invalidSnapshot(): Nothing = throw DataException(
-        DataError.Validation(ValidationReason.INVALID_RESPONSE),
-        "Invalid member address snapshot",
-    )
-
-    private companion object {
-        const val RESOURCE = MemberAddressSyncContract.RESOURCE
+    override suspend fun applySnapshot(scope: OutboxScope, snapshot: Any) {
+        require(snapshot is List<*>)
+        @Suppress("UNCHECKED_CAST")
+        val items = snapshot as List<MemberAddressEntity>
+        addressDao.deleteAll(scope.tenantId, scope.userId)
+        addressDao.upsertAll(items)
     }
 }
