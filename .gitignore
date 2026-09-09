@@ -16,3 +16,6 @@ local.properties
 .env
 .env.*
 !.env.example
+
+# References 目录（本地参考仓库，不提交）
+references/

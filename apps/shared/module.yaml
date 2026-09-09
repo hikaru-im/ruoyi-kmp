@@ -11,6 +11,7 @@ dependencies:
   - androidx.room3:room3-runtime:3.0.0
   - androidx.sqlite:sqlite-async:2.7.0
   - androidx.sqlite:sqlite-bundled:2.7.0
+  - com.composables:icons-lucide-cmp:2.2.1: exported
   - io.insert-koin:koin-core:4.2.2
   - io.insert-koin:koin-core-viewmodel:4.2.2
   - io.insert-koin:koin-compose:4.2.2

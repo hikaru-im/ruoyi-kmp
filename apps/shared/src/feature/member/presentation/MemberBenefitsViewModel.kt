@@ -11,8 +11,6 @@ import im.hikaru.ruoyi.client.feature.member.domain.MemberPointRecord
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInRefreshOutcome
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInRepository
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInConfig
-import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInCommandState
-import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInDismissOutcome
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInRecord
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInSummary
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInWriteOutcome
@@ -37,9 +35,8 @@ class MemberBenefitsViewModel(
         signInRepository.observeConfigs(),
         signInRepository.observeSummary(),
         signInRepository.observeRecords(),
-        signInRepository.observeCommandState(),
-    ) { configs, summary, records, command ->
-        BenefitsSignInContent(configs, summary, records, command)
+    ) { configs, summary, records ->
+        BenefitsSignInContent(configs, summary, records)
     }
 
     private val content = combine(
@@ -53,7 +50,6 @@ class MemberBenefitsViewModel(
             signInConfigs = signIn.configs,
             signInSummary = signIn.summary,
             signInRecords = signIn.records,
-            signInCommand = signIn.command,
         )
     }
 
@@ -69,7 +65,6 @@ class MemberBenefitsViewModel(
             signInConfigs = data.signInConfigs,
             signInSummary = data.signInSummary,
             signInRecords = data.signInRecords,
-            signInCommand = data.signInCommand,
             signInOperation = signInOperation,
             refresh = refresh,
         )
@@ -90,8 +85,10 @@ class MemberBenefitsViewModel(
 
             MemberBenefitsUiAction.Refresh -> refresh(force = true)
             MemberBenefitsUiAction.SignIn -> signIn()
-            is MemberBenefitsUiAction.DismissSignInRejected ->
-                dismissSignInRejected(action.commandId)
+            is MemberBenefitsUiAction.DismissSignInRejected -> {
+                // 在线签到不需要 dismiss 逻辑
+                signInOperationState.value = BenefitsSignInOperationState.Idle
+            }
             MemberBenefitsUiAction.DismissSignInOperation ->
                 signInOperationState.value = BenefitsSignInOperationState.Idle
         }
@@ -99,47 +96,23 @@ class MemberBenefitsViewModel(
 
     private fun signIn() {
         if (signInOperationState.value is BenefitsSignInOperationState.Working ||
-            uiState.value.signInCommand.pending ||
             uiState.value.signInSummary?.todaySignIn == true
         ) {
             return
         }
         signInOperationState.value = BenefitsSignInOperationState.Working
         viewModelScope.launch {
-            signInOperationState.value = when (val outcome = signInRepository.queueSignIn()) {
-                MemberSignInWriteOutcome.Queued -> BenefitsSignInOperationState.Succeeded(
-                    "签到请求已提交，等待服务器确认",
-                )
-                MemberSignInWriteOutcome.AlreadyPending -> BenefitsSignInOperationState.Succeeded(
-                    "签到请求正在同步",
-                )
+            signInOperationState.value = when (val outcome = signInRepository.signIn()) {
+                is MemberSignInWriteOutcome.Success -> {
+                    refresh(force = true)
+                    BenefitsSignInOperationState.Succeeded("签到成功")
+                }
                 MemberSignInWriteOutcome.AlreadySigned -> BenefitsSignInOperationState.Succeeded(
                     "今日已签到",
                 )
-                is MemberSignInWriteOutcome.Failed ->
+                is MemberSignInWriteOutcome.Failed -> {
                     BenefitsSignInOperationState.Failed(outcome.error.toUiMessage())
-            }
-        }
-    }
-
-    private fun dismissSignInRejected(commandId: String) {
-        if (signInOperationState.value is BenefitsSignInOperationState.Working) return
-        val rejected = uiState.value.signInCommand.rejected
-            ?.takeIf { it.commandId == commandId }
-        signInOperationState.value = BenefitsSignInOperationState.Working
-        viewModelScope.launch {
-            signInOperationState.value = when (val outcome = signInRepository.dismissRejected(commandId)) {
-                MemberSignInDismissOutcome.Resolved,
-                MemberSignInDismissOutcome.NotFound -> {
-                    if (rejected?.reason == SIGN_IN_ALREADY_COMPLETED) {
-                        refresh(force = true)
-                        BenefitsSignInOperationState.Succeeded("服务器已记录今日签到，正在刷新")
-                    } else {
-                        BenefitsSignInOperationState.Succeeded("签到问题已关闭，可以重新签到")
-                    }
                 }
-                is MemberSignInDismissOutcome.Failed ->
-                    BenefitsSignInOperationState.Failed(outcome.error.toUiMessage())
             }
         }
     }
@@ -175,12 +148,10 @@ private data class BenefitsContent(
     val signInConfigs: List<MemberSignInConfig>,
     val signInSummary: MemberSignInSummary?,
     val signInRecords: List<MemberSignInRecord>,
-    val signInCommand: MemberSignInCommandState,
 )
 
 private data class BenefitsSignInContent(
     val configs: List<MemberSignInConfig>,
     val summary: MemberSignInSummary?,
     val records: List<MemberSignInRecord>,
-    val command: MemberSignInCommandState,
 )

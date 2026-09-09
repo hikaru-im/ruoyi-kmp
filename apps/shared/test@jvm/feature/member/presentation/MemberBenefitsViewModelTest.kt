@@ -6,12 +6,9 @@ import im.hikaru.ruoyi.client.feature.member.domain.MemberExperienceRepository
 import im.hikaru.ruoyi.client.feature.member.domain.MemberPageRefreshOutcome
 import im.hikaru.ruoyi.client.feature.member.domain.MemberPointRecord
 import im.hikaru.ruoyi.client.feature.member.domain.MemberPointRepository
-import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInCommandState
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInConfig
-import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInDismissOutcome
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInRecord
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInRefreshOutcome
-import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInRejectedCommand
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInRepository
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInSummary
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInWriteOutcome
@@ -32,7 +29,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlin.test.assertNull
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MemberBenefitsViewModelTest {
@@ -49,8 +45,12 @@ class MemberBenefitsViewModelTest {
     }
 
     @Test
-    fun queuedSignInWaitsForAuthoritativeSummary() = runTest {
-        val signInRepository = BenefitsSignInRepository()
+    fun successfulSignInRefreshesAuthoritativeData() = runTest {
+        val signInRepository = BenefitsSignInRepository().apply {
+            writeOutcome = MemberSignInWriteOutcome.Success(
+                MemberSignInSummary(totalDay = 3, continuousDay = 2, todaySignIn = true),
+            )
+        }
         val viewModel = viewModel(signInRepository)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
         advanceUntilIdle()
@@ -58,33 +58,17 @@ class MemberBenefitsViewModelTest {
         viewModel.onAction(MemberBenefitsUiAction.SignIn)
         advanceUntilIdle()
 
-        assertEquals(1, signInRepository.queueCount)
-        assertEquals(false, viewModel.uiState.value.signInSummary?.todaySignIn)
-        assertIs<BenefitsSignInOperationState.Succeeded>(viewModel.uiState.value.signInOperation)
+        assertEquals(1, signInRepository.signInCount)
+        assertEquals(1, signInRepository.refreshCount)
+        assertEquals(true, viewModel.uiState.value.signInSummary?.todaySignIn)
         assertEquals(
-            "签到请求已提交，等待服务器确认",
+            "签到成功",
             (viewModel.uiState.value.signInOperation as BenefitsSignInOperationState.Succeeded).message,
         )
     }
 
     @Test
-    fun activeCommandPreventsDuplicateSignIn() = runTest {
-        val signInRepository = BenefitsSignInRepository(
-            command = MemberSignInCommandState(pending = true),
-        )
-        val viewModel = viewModel(signInRepository)
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
-        advanceUntilIdle()
-
-        viewModel.onAction(MemberBenefitsUiAction.SignIn)
-        advanceUntilIdle()
-
-        assertEquals(0, signInRepository.queueCount)
-        assertIs<BenefitsSignInOperationState.Idle>(viewModel.uiState.value.signInOperation)
-    }
-
-    @Test
-    fun confirmedTodaySignInPreventsAnotherCommand() = runTest {
+    fun confirmedTodaySignInPreventsAnotherRequest() = runTest {
         val signInRepository = BenefitsSignInRepository(
             summary = MemberSignInSummary(totalDay = 3, continuousDay = 2, todaySignIn = true),
         )
@@ -95,56 +79,26 @@ class MemberBenefitsViewModelTest {
         viewModel.onAction(MemberBenefitsUiAction.SignIn)
         advanceUntilIdle()
 
-        assertEquals(0, signInRepository.queueCount)
+        assertEquals(0, signInRepository.signInCount)
+        assertIs<BenefitsSignInOperationState.Idle>(viewModel.uiState.value.signInOperation)
     }
 
     @Test
-    fun rejectedCommandIsExposedAndCanBeDismissed() = runTest {
-        val rejected = MemberSignInRejectedCommand(
-            commandId = "sign-in-rejected",
-            requestedDate = "2026-07-26",
-            reason = "SIGN_IN_DATE_NOT_CURRENT",
-        )
-        val signInRepository = BenefitsSignInRepository(
-            command = MemberSignInCommandState(rejected = rejected),
-        )
+    fun alreadySignedServerResponseIsPresentedWithoutRefresh() = runTest {
+        val signInRepository = BenefitsSignInRepository().apply {
+            writeOutcome = MemberSignInWriteOutcome.AlreadySigned
+        }
         val viewModel = viewModel(signInRepository)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
         advanceUntilIdle()
 
-        assertEquals(rejected, viewModel.uiState.value.signInCommand.rejected)
-        viewModel.onAction(MemberBenefitsUiAction.DismissSignInRejected(rejected.commandId))
+        viewModel.onAction(MemberBenefitsUiAction.SignIn)
         advanceUntilIdle()
 
-        assertEquals(rejected.commandId, signInRepository.dismissedCommandId)
-        assertNull(viewModel.uiState.value.signInCommand.rejected)
-        assertIs<BenefitsSignInOperationState.Succeeded>(viewModel.uiState.value.signInOperation)
-    }
-
-    @Test
-    fun alreadyCompletedRejectionRefreshesAuthoritativeSummary() = runTest {
-        val rejected = MemberSignInRejectedCommand(
-            commandId = "sign-in-completed",
-            requestedDate = "2026-07-27",
-            reason = SIGN_IN_ALREADY_COMPLETED,
-        )
-        val signInRepository = BenefitsSignInRepository(
-            command = MemberSignInCommandState(rejected = rejected),
-        )
-        val viewModel = viewModel(signInRepository)
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
-        advanceUntilIdle()
-
+        assertEquals(1, signInRepository.signInCount)
+        assertEquals(0, signInRepository.refreshCount)
         assertEquals(
-            "服务器已记录今日签到，请关闭后刷新确认",
-            memberSignInRejectedMessage(rejected),
-        )
-        viewModel.onAction(MemberBenefitsUiAction.DismissSignInRejected(rejected.commandId))
-        advanceUntilIdle()
-
-        assertEquals(1, signInRepository.refreshCount)
-        assertEquals(
-            "服务器已记录今日签到，正在刷新",
+            "今日已签到",
             (viewModel.uiState.value.signInOperation as BenefitsSignInOperationState.Succeeded).message,
         )
     }
@@ -161,6 +115,7 @@ class MemberBenefitsViewModelTest {
         viewModel.onAction(MemberBenefitsUiAction.SignIn)
         advanceUntilIdle()
 
+        assertEquals(1, signInRepository.signInCount)
         assertIs<BenefitsSignInOperationState.Failed>(viewModel.uiState.value.signInOperation)
     }
 
@@ -198,28 +153,23 @@ private class BenefitsSignInRepository(
         continuousDay = 1,
         todaySignIn = false,
     ),
-    command: MemberSignInCommandState = MemberSignInCommandState(),
 ) : MemberSignInRepository {
     private val configs = MutableStateFlow<List<MemberSignInConfig>>(emptyList())
     private val summary = MutableStateFlow(summary)
     private val records = MutableStateFlow<List<MemberSignInRecord>>(emptyList())
-    private val command = MutableStateFlow(command)
-    var queueCount = 0
-        private set
-    var dismissedCommandId: String? = null
+    var signInCount = 0
         private set
     var refreshCount = 0
         private set
-    var writeOutcome: MemberSignInWriteOutcome = MemberSignInWriteOutcome.Queued
-    var dismissOutcome: MemberSignInDismissOutcome = MemberSignInDismissOutcome.Resolved
+    var writeOutcome: MemberSignInWriteOutcome = MemberSignInWriteOutcome.Success(
+        MemberSignInSummary(totalDay = 3, continuousDay = 2, todaySignIn = true),
+    )
 
     override fun observeConfigs(): Flow<List<MemberSignInConfig>> = configs
 
     override fun observeSummary(): Flow<MemberSignInSummary?> = summary
 
     override fun observeRecords(): Flow<List<MemberSignInRecord>> = records
-
-    override fun observeCommandState(): Flow<MemberSignInCommandState> = command
 
     override suspend fun refresh(
         pageNo: Int,
@@ -230,16 +180,11 @@ private class BenefitsSignInRepository(
         return MemberSignInRefreshOutcome.Skipped
     }
 
-    override suspend fun queueSignIn(): MemberSignInWriteOutcome {
-        queueCount += 1
-        return writeOutcome
-    }
-
-    override suspend fun dismissRejected(commandId: String): MemberSignInDismissOutcome {
-        dismissedCommandId = commandId
-        if (dismissOutcome == MemberSignInDismissOutcome.Resolved) {
-            command.value = command.value.copy(rejected = null)
+    override suspend fun signIn(): MemberSignInWriteOutcome {
+        signInCount += 1
+        (writeOutcome as? MemberSignInWriteOutcome.Success)?.let { success ->
+            summary.value = success.summary
         }
-        return dismissOutcome
+        return writeOutcome
     }
 }

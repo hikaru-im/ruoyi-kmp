@@ -123,7 +123,7 @@ internal fun memberModule(): Module = module {
     }
     single<MemberPointRepository> { MemberPointRepositoryImpl(get(), get(), get(), get()) }
     single<MemberSignInRepository> {
-        MemberSignInRepositoryImpl(get(), get(), get(), get(), get(), get(), get(), get(), get())
+        MemberSignInRepositoryImpl(get(), get(), get(), get(), get(), get())
     }
     single<MemberSocialRepository> {
         MemberSocialRepositoryImpl(get(), get(), get(), get(), get(), get())

@@ -13,7 +13,6 @@ import im.hikaru.ruoyi.client.core.sync.SyncRuntimeState
 import im.hikaru.ruoyi.client.core.sync.SyncIssueClassifier
 import im.hikaru.ruoyi.client.feature.member.data.sync.MemberAddressSyncIssueClassifier
 import im.hikaru.ruoyi.client.feature.member.data.sync.MemberProfileSyncIssueClassifier
-import im.hikaru.ruoyi.client.feature.member.data.sync.MemberSignInSyncIssueClassifier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -76,7 +75,6 @@ class AppSyncStatusViewModelTest {
                 rejected("rejected-address", "member-address", "update"),
                 rejected("rejected-address-create", "member-address", "create"),
                 rejected("rejected-profile", "member-profile", "update"),
-                rejected("rejected-sign-in", "member-sign-in", "create"),
                 rejected("rejected-unknown", "catalog-item", "update"),
             ),
         )
@@ -88,15 +86,13 @@ class AppSyncStatusViewModelTest {
         assertEquals(listOf(scope), conflicts.observedScopes)
         assertEquals(2, viewModel.uiState.value.pendingCount)
         assertEquals(1, viewModel.uiState.value.retryCount)
-        assertEquals(5, viewModel.uiState.value.rejectedCount)
+        assertEquals(4, viewModel.uiState.value.rejectedCount)
         assertEquals(4, viewModel.uiState.value.conflictCount)
         val groups = viewModel.uiState.value.issueGroups.associateBy(AppSyncIssueGroup::issueKey)
         assertEquals(2, groups.getValue("member-address").conflictCount)
         assertEquals(2, groups.getValue("member-address").rejectedCount)
         assertEquals(1, groups.getValue("member-profile").conflictCount)
         assertEquals(1, groups.getValue("member-profile").rejectedCount)
-        assertEquals(0, groups.getValue("member-sign-in").conflictCount)
-        assertEquals(1, groups.getValue("member-sign-in").rejectedCount)
         assertEquals(1, viewModel.uiState.value.otherConflictCount)
         assertEquals(1, viewModel.uiState.value.otherRejectedCount)
         assertTrue(viewModel.uiState.value.isVisible)
@@ -164,7 +160,6 @@ class AppSyncStatusViewModelTest {
 private fun issueClassifiers(): List<SyncIssueClassifier> = listOf(
     MemberAddressSyncIssueClassifier(),
     MemberProfileSyncIssueClassifier(),
-    MemberSignInSyncIssueClassifier(),
 )
 
 private class FakeOutboxRepository(

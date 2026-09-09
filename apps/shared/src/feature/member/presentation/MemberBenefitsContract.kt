@@ -3,7 +3,6 @@ package im.hikaru.ruoyi.client.feature.member.presentation
 import im.hikaru.ruoyi.client.feature.member.domain.MemberExperienceRecord
 import im.hikaru.ruoyi.client.feature.member.domain.MemberPointRecord
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInConfig
-import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInCommandState
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInRecord
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInSummary
 
@@ -14,7 +13,6 @@ data class MemberBenefitsUiState(
     val signInConfigs: List<MemberSignInConfig> = emptyList(),
     val signInSummary: MemberSignInSummary? = null,
     val signInRecords: List<MemberSignInRecord> = emptyList(),
-    val signInCommand: MemberSignInCommandState = MemberSignInCommandState(),
     val signInOperation: BenefitsSignInOperationState = BenefitsSignInOperationState.Idle,
     val refresh: BenefitsRefreshState = BenefitsRefreshState.Idle,
 )

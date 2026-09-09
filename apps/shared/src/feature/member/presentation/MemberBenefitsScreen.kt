@@ -29,9 +29,7 @@ import androidx.compose.ui.unit.dp
 import im.hikaru.ruoyi.client.feature.member.domain.MemberExperienceRecord
 import im.hikaru.ruoyi.client.feature.member.domain.MemberPointRecord
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInConfig
-import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInCommandState
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInRecord
-import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInRejectedCommand
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInSummary
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -73,28 +71,12 @@ fun MemberBenefitsScreen(
                         item(key = "sign-in") {
                             SignInCard(
                                 summary = state.signInSummary,
-                                command = state.signInCommand,
                                 operation = state.signInOperation,
                                 onSignIn = { onAction(MemberBenefitsUiAction.SignIn) },
                                 onDismissOperation = {
                                     onAction(MemberBenefitsUiAction.DismissSignInOperation)
                                 },
                             )
-                        }
-                        state.signInCommand.rejected?.let { rejected ->
-                            item(key = "sign-in-rejected-${rejected.commandId}") {
-                                SignInRejectedCard(
-                                    rejected = rejected,
-                                    dismissing = state.signInOperation is BenefitsSignInOperationState.Working,
-                                    onDismiss = {
-                                        onAction(
-                                            MemberBenefitsUiAction.DismissSignInRejected(
-                                                rejected.commandId,
-                                            ),
-                                        )
-                                    },
-                                )
-                            }
                         }
                         if (state.signInConfigs.isNotEmpty()) {
                             item { SectionTitle("签到规则") }
@@ -162,7 +144,6 @@ fun MemberBenefitsScreen(
 @Composable
 private fun SignInCard(
     summary: MemberSignInSummary?,
-    command: MemberSignInCommandState,
     operation: BenefitsSignInOperationState,
     onSignIn: () -> Unit,
     onDismissOperation: () -> Unit,
@@ -179,21 +160,16 @@ private fun SignInCard(
             SummaryField("连续签到", summary?.let { "${it.continuousDay} 天" } ?: "--")
             SummaryField(
                 "今日状态",
-                when {
-                    todaySigned -> "已签到"
-                    command.pending -> "等待服务器确认"
-                    else -> "未签到"
-                },
+                if (todaySigned) "已签到" else "未签到",
             )
             Button(
                 onClick = onSignIn,
-                enabled = !todaySigned && !command.pending && !working,
+                enabled = !todaySigned && !working,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 when {
                     working -> CircularProgressIndicator(modifier = Modifier.size(18.dp))
                     todaySigned -> Text("今日已签到")
-                    command.pending -> Text("签到请求同步中")
                     else -> Text("立即签到")
                 }
             }
@@ -231,51 +207,6 @@ private fun SignInCard(
         }
     }
 }
-
-@Composable
-private fun SignInRejectedCard(
-    rejected: MemberSignInRejectedCommand,
-    dismissing: Boolean,
-    onDismiss: () -> Unit,
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                "签到请求未完成",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-            )
-            Text(
-                memberSignInRejectedMessage(rejected),
-                color = MaterialTheme.colorScheme.onErrorContainer,
-            )
-            TextButton(onClick = onDismiss, enabled = !dismissing) {
-                Text(
-                    if (rejected.reason == SIGN_IN_ALREADY_COMPLETED) {
-                        "关闭并刷新"
-                    } else {
-                        "关闭并重新签到"
-                    },
-                )
-            }
-        }
-    }
-}
-
-internal fun memberSignInRejectedMessage(rejected: MemberSignInRejectedCommand): String =
-    when (rejected.reason) {
-        SIGN_IN_DATE_NOT_CURRENT ->
-            "${rejected.requestedDate} 的签到请求已经跨日，请关闭后重新签到"
-        SIGN_IN_ALREADY_COMPLETED ->
-            "服务器已记录今日签到，请关闭后刷新确认"
-        else -> "服务器未接受这次签到请求，请关闭后重试"
-    }
 
 @Composable
 private fun SignInConfigRow(config: MemberSignInConfig) {
