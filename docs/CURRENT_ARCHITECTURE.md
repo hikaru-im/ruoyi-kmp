@@ -13,7 +13,7 @@
 ```mermaid
 flowchart TB
     subgraph Clients[客户端]
-        Admin["Vue 3 + Vben Admin\n当前主要管理端：web-antdv-next"]
+        Admin["Vue 3 + Vben Admin\n唯一管理端：web-antdv-next"]
         KMP["Compose Multiplatform\nAndroid / iOS / JVM Desktop"]
     end
 
@@ -108,17 +108,13 @@ flowchart LR
 
 ## 4. 管理端前端
 
-`backend/ui` 是 pnpm + Turborepo 的 Vben Admin Monorepo，基于 Vue 3、Vite、Pinia、Vue Router 和 Axios。仓库同时保留多个 UI 实现：
+`backend/ui` 是 pnpm + Turborepo 的 Vben Admin Monorepo，基于 Vue 3、Vite、Pinia、Vue Router 和 Axios。仓库只保留一个管理端应用：
 
 ```text
-web-antdv-next   当前重点使用的 Ant Design Vue Next 版本
-web-antd         Ant Design Vue 版本
-web-naive        Naive UI 版本
-web-tdesign      TDesign 版本
-web-ele          Element Plus 版本
+web-antdv-next   基于 Ant Design Vue Next，包含 ERP、CRM、商城、IoT 等可选业务模块页面
 ```
 
-各应用共享 `packages` 中的 request、access、stores、layouts、styles、locales、utils 等包。请求层负责 Token 刷新、租户请求头、统一错误处理和 API 加解密；权限菜单采用后端模式动态加载。
+应用与 `packages` 中的 request、access、stores、layouts、styles、locales、utils 等共享包组成工作区。请求层负责 Token 刷新、租户请求头、统一错误处理和 API 加解密；权限菜单采用后端模式动态加载。
 
 ## 5. 基础设施与部署
 

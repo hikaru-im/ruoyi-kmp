@@ -1,0 +1,367 @@
+schema: comet.native.v4
+name: sync-admin-ui-upstream
+language: zh-CN
+phase: archive
+status: done
+state_version: 19
+brief: brief.md
+spec_changes: []
+workspace:
+  isolation: current
+  change_branch: main
+  target_branch: main
+  finish: null
+loop:
+  stage: done
+  goal_cycle: 2
+  iteration: 1
+  attempt: 1
+  retry_epoch: 0
+  failed_iteration_count: 0
+  no_progress_count: 0
+  execution_failure_count: 0
+  previous_unresolved_ids: []
+  next_action: null
+acceptance:
+  - id: A1
+    source: brief.md
+    text: A1：本地 UI 已同步所需的上游公共基座与 `web-antdv-next` 完整业务页面；应用目录只保留 `web-antdv-next`，且
+      RuoYi-KMP 定制仍保留。
+    result: passed
+    reason:
+      text: Verifier 在 c87e821c4 复检：apps 物理目录与 git 跟踪均只剩 web-antdv-next（删除 4 应用共 2208
+        跟踪文件，未触碰 web-antdv-next 内任何文件）；src/views 保留 20
+        个业务模块（ai/bpm/_core/crm/dashboard/erp/fms/hrm/im/infra/iot/mall/member/mes/mp/pay/pms/report/system/wms）；相对
+        upstream/master 仍保留 84 文件 +773/-604 本地定制差异，如 .env
+        标题与命名空间、src/api/core/auth.ts 认证类型、src/api/request.ts 公开 API
+        客户端；merge-base 确认 upstream/master 是 master 祖先。
+      truncated: false
+  - id: A2
+    source: brief.md
+    text: A2：`web-antdv-next` 类型检查通过。
+    result: passed
+    reason:
+      text: 本轮独立重跑 pnpm --filter @vben/web-antdv-next typecheck 于干净工作区 exit 0，vue-tsc
+        无错误输出；Runtime 统一执行的同名检查同样 passed（exit 0，94.1s）。
+      truncated: false
+  - id: A3
+    source: brief.md
+    text: A3：`web-antdv-next` 生产构建通过。
+    result: passed
+    reason:
+      text: 本轮独立重跑 pnpm build:antdv-next exit 0（vite production，17589
+        modules，20.10s），产物 apps/web-antdv-next/dist.zip 10,645,816 字节；Runtime
+        统一执行的同名检查 passed（exit 0，34.1s）。
+      truncated: false
+  - id: A4
+    source: brief.md
+    text: A4：根仓库记录已验证的 `backend/ui` 提交，且上游同步提交可追溯。
+    result: passed
+    reason:
+      text: 根 main HEAD 4d28fd8 的 gitlink 为 160000 commit c87e821c4，与 UI HEAD
+        一致；backend/ui 中 290fbf94b 为合并提交（parents 751b0e1a8 + 上游
+        486870dd8），可追溯上游同步。
+      truncated: false
+  - id: A5
+    source: brief.md
+    text: A5：不向 fork 推送；验证后的同步提交只保留在本地，并在根仓库记录对应 gitlink。
+    result: passed
+    reason:
+      text: UI origin/master..master = 26、反向 = 0（相对 upstream/master 领先 6）；根
+        origin/main..HEAD = 10、反向 = 0；全程未执行 push/fetch，gitlink 已记录。
+      truncated: false
+builder_handoff:
+  candidate_id: 62468d8e-3594-4f2a-baf9-940fad0a75d3
+  identity_provider: skill-coordinated
+  builder_execution_ref: skill-coordinated:builder:f30d4971-5052-4f39-ab20-39c8635f25be
+  iteration: 1
+  summary:
+    text: 本轮完成单应用收敛：删除 web-antd/web-ele/web-naive/web-tdesign 四个应用（合计 2208 个跟踪文件），保留
+      web-antdv-next 及其全部可选业务页面；更新 README.md、vben-admin.code-workspace 与
+      pnpm-lock.yaml（仅剩 web-antdv-next importer，+7/-943）。backend/ui 提交
+      c87e821c45f5c18c14a3bf4f77eaf1667508b48e，根仓库提交
+      4d28fd891309054ebcfd769bb77c66827ef79b1c 更新 gitlink。A2/A3 在新 HEAD
+      上由独立复核复跑通过；A5 全程无推送，本地领先 origin/master 26 个提交。
+    truncated: false
+  addressed_acceptance_ids:
+    - A1
+    - A2
+    - A3
+    - A4
+    - A5
+  checks:
+    - name:
+        text: pnpm --filter @vben/web-antdv-next typecheck
+        truncated: false
+      result: passed
+      note:
+        text: exit 0；提交前 lefthook turbo 全包 typecheck 通过；独立复核在 c87e821c4 上复跑 vue-tsc
+          无诊断输出
+        truncated: false
+    - name:
+        text: pnpm build:antdv-next
+        truncated: false
+      result: passed
+      note:
+        text: exit 0（约 27.79s）；独立复核复跑 21.81s 通过；产物
+          backend/ui/apps/web-antdv-next/dist.zip
+        truncated: false
+    - name:
+        text: git ls-tree HEAD backend/ui
+        truncated: false
+      result: passed
+      note:
+        text: 160000 commit c87e821c45f5c18c14a3bf4f77eaf1667508b48e（根提交 4d28fd8 仅改
+          gitlink）
+        truncated: false
+    - name:
+        text: git rev-list --left-right --count upstream/master...master /
+          origin/master...master
+        truncated: false
+      result: passed
+      note:
+        text: 0/6 与 0/26：本地领先 upstream 与 origin，未推送
+        truncated: false
+    - name:
+        text: git rev-list --left-right --count origin/main...main（根仓库）
+        truncated: false
+      result: passed
+      note:
+        text: 0/10：根仓库提交均在本地，未推送
+        truncated: false
+    - name:
+        text: apps 目录与 web-antdv-next 业务页面结构检查
+        truncated: false
+      result: passed
+      note:
+        text: apps 仅 web-antdv-next；src/views 20 个模块（含
+          erp/crm/mall/iot/pms/fms/hrm/mes/wms/bpm/report/member/mp/pay/ai）；erp/crm/mall/iot
+          652 个跟踪文件
+        truncated: false
+    - name:
+        text: lockfile 与 workspace 一致性
+        truncated: false
+      result: passed
+      note:
+        text: pnpm install --frozen-lockfile --lockfile-only 通过（40 workspace projects）；无
+          registry 变更
+        truncated: false
+  checks_truncated: false
+  known_limits:
+    - text: 3 处 P3 陈旧引用未在本轮清理：backend/ui/.vscode/launch.json
+        调试配置、backend/ui/.github/workflows/deploy.yml 中被仓库守卫保护的作业、根仓库
+        docs/CURRENT_ARCHITECTURE.md 的多应用描述；均为惰性或文档内容，不阻断验收
+      truncated: false
+    - text: 未做浏览器端运行时联调，本 change 验收不含运行时 UI 验收
+      truncated: false
+    - text: 未向任何远端推送，也未执行 fetch
+      truncated: false
+  known_limits_truncated: false
+  review:
+    status: passed
+    summary:
+      text: 独立只读复核通过：apps 只剩 web-antdv-next 且业务页面完整（20 模块，erp/crm/mall/iot 652
+        文件），lockfile 与 workspace 一致（frozen 校验 40 projects 通过），code-workspace 与
+        README 已更新，根 gitlink 指向 c87e821c4，A2/A3 在 HEAD 上复跑通过，A5 本地未推送证据成立；仅 3 处
+        P3 陈旧引用，不阻断交付。
+      truncated: false
+    reviewer_execution_ref: review-single-app-c87e821c4-01
+  submitted_at: 2026-09-10T09:17:33.452Z
+blockers: []
+verification:
+  candidate_id: 62468d8e-3594-4f2a-baf9-940fad0a75d3
+  identity_provider: skill-coordinated
+  verifier_execution_ref: skill-coordinated:verifier:e1e5cc15-60ce-47c6-9c62-42de11ce87d1
+  iteration: 1
+  attempt: 1
+  assurance: skill-coordinated
+  verdict: pass
+  checks:
+    - id: typecheck
+      name:
+        text: pnpm --filter @vben/web-antdv-next typecheck
+        truncated: false
+      argv_display:
+        - text: --filter
+          truncated: false
+        - text: "@vben/web-antdv-next"
+          truncated: false
+        - text: typecheck
+          truncated: false
+      argv_truncated: false
+      cwd_ref: backend/ui
+      status: passed
+      exit_code: 0
+      duration_ms: 94132
+    - id: build
+      name:
+        text: pnpm build:antdv-next
+        truncated: false
+      argv_display:
+        - text: build:antdv-next
+          truncated: false
+      argv_truncated: false
+      cwd_ref: backend/ui
+      status: passed
+      exit_code: 0
+      duration_ms: 34076
+    - id: ui-ahead-upstream
+      name:
+        text: git rev-list --left-right --count upstream/master...master
+        truncated: false
+      argv_display:
+        - text: rev-list
+          truncated: false
+        - text: --left-right
+          truncated: false
+        - text: --count
+          truncated: false
+        - text: upstream/master...master
+          truncated: false
+      argv_truncated: false
+      cwd_ref: backend/ui
+      status: passed
+      exit_code: 0
+      duration_ms: 5
+    - id: ui-ahead-origin
+      name:
+        text: git rev-list --left-right --count origin/master...master
+        truncated: false
+      argv_display:
+        - text: rev-list
+          truncated: false
+        - text: --left-right
+          truncated: false
+        - text: --count
+          truncated: false
+        - text: origin/master...master
+          truncated: false
+      argv_truncated: false
+      cwd_ref: backend/ui
+      status: passed
+      exit_code: 0
+      duration_ms: 5
+    - id: root-ahead-origin
+      name:
+        text: git rev-list --left-right --count origin/main...main
+        truncated: false
+      argv_display:
+        - text: rev-list
+          truncated: false
+        - text: --left-right
+          truncated: false
+        - text: --count
+          truncated: false
+        - text: origin/main...main
+          truncated: false
+      argv_truncated: false
+      cwd_ref: .
+      status: passed
+      exit_code: 0
+      duration_ms: 5
+    - id: gitlink
+      name:
+        text: git ls-tree HEAD backend/ui
+        truncated: false
+      argv_display:
+        - text: ls-tree
+          truncated: false
+        - text: HEAD
+          truncated: false
+        - text: backend/ui
+          truncated: false
+      argv_truncated: false
+      cwd_ref: .
+      status: passed
+      exit_code: 0
+      duration_ms: 4
+  summary:
+    text: 独立只读 Verifier 复检 A1–A5 全部通过：应用目录只剩 web-antdv-next 且业务页面完整，RuoYi-KMP
+      定制保留有具体文件证据；typecheck 与生产构建本轮重跑均 exit 0；根仓库 gitlink 指向 c87e821c4
+      且上游同步提交可追溯；本地提交未推送。无阻塞发现，仅非阻塞备注。
+    truncated: false
+  risks:
+    - text: 上游继承文档（docs/src/guide/essentials/development.md、settings.md）仍含其它应用示例命令，web-antdv-next
+        内 3 处注释提及 web-ele，均不影响构建
+      truncated: false
+    - text: 根仓库 git submodule status backend/ui 前缀为 -（子模块未在 .git/config
+        注册，既有环境状态），gitlink 值本身正确
+      truncated: false
+    - text: 未做浏览器端运行时联调（本 change 验收不含运行时 UI 验收）
+      truncated: false
+  risks_truncated: false
+  completed_at: 2026-09-10T09:35:02.326Z
+history:
+  - goal_cycle: 1
+    iteration: 1
+    attempt: 1
+    outcome: execution-error
+    unresolved_ids: []
+    summary:
+      text: 独立只读 Verifier 在审查期间因 SSE 空闲超时断开，未产出验收结论；候选代码和已完成检查未变化。
+      truncated: false
+    completed_at: 2026-09-10T06:23:30.837Z
+  - goal_cycle: 1
+    iteration: 1
+    attempt: 2
+    outcome: fail
+    unresolved_ids:
+      - A2
+    summary:
+      text: 完整上游同步、定制保留、生产构建、提交追溯和本地 gitlink 均通过，但 web-antdv-next 类型检查仍有 60
+        个错误，因此候选失败。
+      truncated: false
+    completed_at: 2026-09-10T07:23:56.033Z
+  - goal_cycle: 1
+    iteration: 2
+    attempt: 1
+    outcome: recovery
+    unresolved_ids: []
+    summary:
+      text: Repair verification passed for A2; final full verification is required.
+      truncated: false
+    completed_at: 2026-09-10T08:28:18.067Z
+  - goal_cycle: 1
+    iteration: 2
+    attempt: 2
+    outcome: fail
+    unresolved_ids:
+      - A1
+    summary:
+      text: A2-A5 通过，但 A1 因四个非主要 UI 应用仍是残缺树而失败；需恢复它们的完整 upstream/master 文件树。
+      truncated: false
+    completed_at: 2026-09-10T08:37:10.098Z
+  - goal_cycle: 1
+    iteration: 3
+    attempt: 0
+    outcome: recovery
+    unresolved_ids: []
+    summary:
+      text: Native confirmed acceptance criteria changed
+      truncated: false
+    completed_at: 2026-09-10T08:42:11.437Z
+  - goal_cycle: 2
+    iteration: 1
+    attempt: 1
+    outcome: pass
+    unresolved_ids: []
+    summary:
+      text: 独立只读 Verifier 复检 A1–A5 全部通过：应用目录只剩 web-antdv-next 且业务页面完整，RuoYi-KMP
+        定制保留有具体文件证据；typecheck 与生产构建本轮重跑均 exit 0；根仓库 gitlink 指向 c87e821c4
+        且上游同步提交可追溯；本地提交未推送。无阻塞发现，仅非阻塞备注。
+      truncated: false
+    completed_at: 2026-09-10T09:35:02.326Z
+history_overflow:
+  dropped_entries: 0
+  first_dropped_at: null
+  last_dropped_at: null
+  outcome_counts:
+    pass: 0
+    fail: 0
+    blocked: 0
+    execution-error: 0
+    recovery: 0
+verification_result: pass
+verification_report: verification.md
+archived: true
+created_at: 2026-09-10T00:52:41.904Z

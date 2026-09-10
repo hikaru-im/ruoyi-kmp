@@ -6,7 +6,8 @@
 
 - 调查并处理 `backend/ui` 的 `origin` 与 `upstream` 分叉。
 - 当前基线：本地 `751b0e1a8`，上游最新 `486870dd8`；本地相对上游落后 261 个提交，并保留 2 个本地定制提交。
-- 评估并同步上游公共基座、依赖、业务和多端 UI 变更，保留 RuoYi-KMP 所需的本地定制。
+- 评估并同步上游公共基座、依赖和 `web-antdv-next` 业务页面变更，保留 RuoYi-KMP 所需的本地定制。
+- 只保留 `web-antdv-next` 应用；删除 `web-antd`、`web-ele`、`web-naive`、`web-tdesign`，但不裁剪 `web-antdv-next` 内的 ERP、CRM、商城、IoT 等可选业务模块页面。
 - 验证 `web-antdv-next` 的类型检查和构建，并在根仓库更新 `backend/ui` gitlink。
 
 # 非目标
@@ -16,7 +17,7 @@
 
 # 验收示例
 
-- A1：本地 UI 与选定的上游同步策略一致，且 RuoYi-KMP 定制仍保留。
+- A1：本地 UI 已同步所需的上游公共基座与 `web-antdv-next` 完整业务页面；应用目录只保留 `web-antdv-next`，且 RuoYi-KMP 定制仍保留。
 - A2：`web-antdv-next` 类型检查通过。
 - A3：`web-antdv-next` 生产构建通过。
 - A4：根仓库记录已验证的 `backend/ui` 提交，且上游同步提交可追溯。
@@ -26,15 +27,16 @@
 
 - `backend/ui` 是根仓库通过 `.gitmodules` 跟踪的独立 Git 子仓库。
 - 上游 remote 为 `https://github.com/yudaocode/yudao-ui-admin-vben`，fork origin 为 `https://github.com/hikaru-im/yudao-ui-admin-vben`。
-- 本地定制包括应用命名、公开 API 客户端和认证接口类型；不再把删除其他上游 UI 应用作为同步约束。
+- 本地定制包括应用命名、公开 API 客户端和认证接口类型。
+- 应用集合保持单一：`apps` 下只保留 `web-antdv-next`；这不等于裁剪 `web-antdv-next` 内的可选业务模块页面。
 - 上游当前包含 PMS、HRM、FMS 等大量业务和多端变更，不能把“提交数量落后”直接等同于“全部可合并”。
 
 # 决策
 
 - 采用 Native change 单独处理 UI 上游同步，不与后端迁移 change 混合。
-- 先抓取和分层评估差异，再执行完整 `upstream/master` 同步；不再人工排除上游 UI 应用。
-- 接受恢复 `web-antd`、`web-ele`、`web-naive`、`web-tdesign` 等上游应用，以降低长期维护复杂度；它们位于后端目录，不作为当前主要运行目标即可。
-- 保留 RuoYi-KMP 的必要定制，`web-antdv-next` 继续作为当前主要类型检查和生产构建验证目标。
+- 先抓取和分层评估差异，再同步 `upstream/master` 中公共基座、依赖与 `web-antdv-next` 相关变更。
+- 删除 `web-antd`、`web-ele`、`web-naive`、`web-tdesign`，只保留 `web-antdv-next` 这一应用。
+- 保留 `web-antdv-next` 内的 ERP、CRM、商城、IoT 等可选业务模块页面，以及 RuoYi-KMP 的必要定制；`web-antdv-next` 是唯一的类型检查和生产构建验证目标。
 
 # 待解决问题
 
