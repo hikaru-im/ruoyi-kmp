@@ -19,3 +19,8 @@ local.properties
 
 # References 目录（本地参考仓库，不提交）
 references/
+# >>> Comet managed project state >>>
+!/.comet/
+/.comet/*
+!/.comet/config.yaml
+# <<< Comet managed project state <<<

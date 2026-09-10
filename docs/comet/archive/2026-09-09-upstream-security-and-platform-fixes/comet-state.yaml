@@ -1,0 +1,235 @@
+schema: comet.native.v4
+name: upstream-security-and-platform-fixes
+language: zh-CN
+phase: archive
+status: done
+state_version: 7
+brief: brief.md
+spec_changes: []
+workspace:
+  isolation: current
+  change_branch: main
+  target_branch: main
+  finish: null
+loop:
+  stage: done
+  goal_cycle: 1
+  iteration: 1
+  attempt: 1
+  retry_epoch: 0
+  failed_iteration_count: 0
+  no_progress_count: 0
+  execution_failure_count: 0
+  previous_unresolved_ids: []
+  next_action: null
+acceptance:
+  - id: A1
+    source: brief.md
+    text: "Scenario: TokenAuthenticationFilter 只由 SecurityFilterChain 执行 Given 应用注册
+      TokenAuthenticationFilter Bean When Spring Boot 创建 Servlet Filter 注册 Then
+      该注册被禁用，过滤器不会在 SecurityFilterChain 之外重复处理请求"
+    result: passed
+    reason:
+      text: TokenAuthenticationFilter is disabled for Servlet registration and remains
+        in SecurityFilterChain.
+      truncated: false
+  - id: A2
+    source: brief.md
+    text: "Scenario: App 文件接口需要认证 Given 未携带认证信息的请求 When 调用 App 文件上传或创建文件记录接口 Then
+      请求被拒绝，不再因 `@PermitAll` 放行"
+    result: passed
+    reason:
+      text: App upload and create endpoints no longer use PermitAll and are covered by
+        authenticated requests.
+      truncated: false
+  - id: A3
+    source: brief.md
+    text: "Scenario: ServiceException 成功码不会触发二次异常 Given ServiceException 的错误码为成功码 0
+      When GlobalExceptionHandler 处理异常 Then 返回内部服务器错误结果，不抛出
+      IllegalArgumentException"
+    result: passed
+    reason:
+      text: GlobalExceptionHandler maps ServiceException code 0 to the internal server
+        error result.
+      truncated: false
+  - id: A4
+    source: brief.md
+    text: "Scenario: 禁用会员立即撤销 token Given 会员存在有效 OAuth2 token When 会员状态被更新为禁用 Then
+      该会员对应 userId 和 userType 的 access/refresh token 均被撤销"
+    result: passed
+    reason:
+      text: Disabling a member revokes all access tokens and their associated refresh
+        tokens for the member userId/userType.
+      truncated: false
+  - id: A5
+    source: brief.md
+    text: "Scenario: 部门精简列表过滤禁用用户 Given 同一部门同时存在启用和禁用用户 When 查询该部门的精简用户列表 Then
+      结果只包含启用用户"
+    result: passed
+    reason:
+      text: Department user lookup applies ENABLE status together with department IDs.
+      truncated: false
+  - id: A6
+    source: brief.md
+    text: "Scenario: OSS provider 预签名使用 provider endpoint Given 阿里云或七牛配置了自定义 domain
+      When 生成预签名 URL Then 签名 endpoint 使用服务商 endpoint，不使用自定义访问域名"
+    result: passed
+    reason:
+      text: Aliyun and Qiniu presigning uses the provider endpoint instead of a custom
+        public domain.
+      truncated: false
+  - id: A7
+    source: brief.md
+    text: "Scenario: WebProperties 校验嵌套字段 Given appApi、adminApi 或 adminUi 的嵌套字段为空
+      When Spring 配置校验执行 Then 启动配置校验失败并指出无效字段"
+    result: passed
+    reason:
+      text: Nested WebProperties fields are cascade-validated with @Valid and nested
+        constraints.
+      truncated: false
+  - id: A8
+    source: brief.md
+    text: "Scenario: 微信支付证书使用内存配置 Given V2/V3 微信支付证书内容 When 初始化支付客户端 Then 使用
+      ByteArray 证书配置，不创建临时证书文件"
+    result: passed
+    reason:
+      text: WeChat V2/V3 certificates are configured from in-memory byte arrays
+        without temporary files.
+      truncated: false
+builder_handoff:
+  candidate_id: 50109d96-e983-4b4f-9af7-ae8f07640730
+  identity_provider: skill-coordinated
+  builder_execution_ref: skill-coordinated:builder:2514ca0b-06b7-4750-9281-ab29fcaa51b2
+  iteration: 1
+  summary:
+    text: 迁移参考仓库中已确认适用的安全、异常处理、用户状态、文件存储和配置校验修复，并保留微信支付 V2/V3 内存证书配置。
+    truncated: false
+  addressed_acceptance_ids:
+    - A1
+    - A2
+    - A3
+    - A4
+    - A5
+    - A6
+    - A7
+    - A8
+  checks:
+    - name:
+        text: jvm-app build
+        truncated: false
+      result: passed
+      note:
+        text: ./kotlin build --module jvm-app
+        truncated: false
+    - name:
+        text: pay tests
+        truncated: false
+      result: passed
+      note:
+        text: 16 tests passed
+        truncated: false
+    - name:
+        text: infra tests
+        truncated: false
+      result: passed
+      note:
+        text: 7 tests passed; 1 PostgreSQL integration test skipped because
+          POSTGRESQL_INTEGRATION_URL is unset
+        truncated: false
+    - name:
+        text: system tests
+        truncated: false
+      result: passed
+      note:
+        text: 62 tests passed; 1 PostgreSQL integration test skipped because
+          POSTGRESQL_INTEGRATION_URL is unset
+        truncated: false
+    - name:
+        text: framework tests
+        truncated: false
+      result: passed
+      note:
+        text: 52 tests passed; 1 PostgreSQL integration test skipped because
+          POSTGRESQL_INTEGRATION_URL is unset
+        truncated: false
+    - name:
+        text: member tests
+        truncated: false
+      result: failed
+      note:
+        text: "Pre-existing compile failure: MemberSignInRecordServiceImpl references
+          removed MemberSignInSyncContract; unrelated to this migration"
+        truncated: false
+    - name:
+        text: diff and source review
+        truncated: false
+      result: passed
+      note:
+        text: git diff --check and targeted read-only review completed
+        truncated: false
+  checks_truncated: false
+  known_limits:
+    - text: Member module cannot compile until its pre-existing
+        removed-sign-in-contract reference is resolved.
+      truncated: false
+  known_limits_truncated: false
+  review:
+    status: passed
+    summary:
+      text: Read-only review verified each requested change is scoped to the existing
+        Kotlin/Spring/Exposed boundaries and found no migration-specific
+        defects.
+      truncated: false
+    reviewer_execution_ref: review-upstream-security-platform-20260909
+  submitted_at: 2026-09-09T13:05:48.093Z
+blockers: []
+verification:
+  candidate_id: 50109d96-e983-4b4f-9af7-ae8f07640730
+  identity_provider: skill-coordinated
+  verifier_execution_ref: skill-coordinated:verifier:50b16f2a-4160-41e7-af49-e60f15dd224d
+  iteration: 1
+  attempt: 1
+  assurance: skill-coordinated
+  verdict: pass
+  checks: []
+  summary:
+    text: Independent read-only verification passed all eight migration acceptance
+      scenarios. Existing member compile failure is unrelated and remains a
+      known limitation.
+    truncated: false
+  risks:
+    - text: Member module has a pre-existing compile failure because
+        MemberSignInRecordServiceImpl references removed
+        MemberSignInSyncContract; this is unrelated to the migration.
+      truncated: false
+    - text: A4 and A6 do not have dedicated end-to-end tests; source review and
+        existing module tests passed.
+      truncated: false
+  risks_truncated: false
+  completed_at: 2026-09-09T13:25:44.097Z
+history:
+  - goal_cycle: 1
+    iteration: 1
+    attempt: 1
+    outcome: pass
+    unresolved_ids: []
+    summary:
+      text: Independent read-only verification passed all eight migration acceptance
+        scenarios. Existing member compile failure is unrelated and remains a
+        known limitation.
+      truncated: false
+    completed_at: 2026-09-09T13:25:44.097Z
+history_overflow:
+  dropped_entries: 0
+  first_dropped_at: null
+  last_dropped_at: null
+  outcome_counts:
+    pass: 0
+    fail: 0
+    blocked: 0
+    execution-error: 0
+    recovery: 0
+verification_result: pass
+verification_report: verification.md
+archived: true
+created_at: 2026-09-09T12:31:36.564Z
