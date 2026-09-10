@@ -3,7 +3,7 @@ package im.hikaru.ruoyi.client.core.error
 import im.hikaru.ruoyi.client.core.network.AppApiException
 import im.hikaru.ruoyi.client.core.network.requireData
 import im.hikaru.ruoyi.client.core.network.toDataError
-import im.hikaru.ruoyi.contracts.common.ApiResult
+import im.hikaru.contracts.common.ApiResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
 import kotlin.test.Test

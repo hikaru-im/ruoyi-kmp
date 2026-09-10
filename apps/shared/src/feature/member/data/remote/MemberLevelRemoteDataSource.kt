@@ -2,7 +2,7 @@ package im.hikaru.ruoyi.client.feature.member.data.remote
 
 import im.hikaru.ruoyi.client.core.network.ApiConfig
 import im.hikaru.ruoyi.client.core.network.requireApiData
-import im.hikaru.ruoyi.contracts.app.member.MemberLevelResponse
+import im.hikaru.contracts.app.member.MemberLevelResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 

@@ -1,10 +1,10 @@
 package im.hikaru.ruoyi.module.sync.service
 
-import im.hikaru.ruoyi.contracts.sync.SYNC_CHANGE_NOTIFICATION_TYPE
-import im.hikaru.ruoyi.contracts.sync.SYNC_PUSH_CURSOR_KEY
-import im.hikaru.ruoyi.contracts.sync.SYNC_PUSH_RESOURCE_KEY
-import im.hikaru.ruoyi.contracts.sync.SYNC_PUSH_TYPE_KEY
-import im.hikaru.ruoyi.contracts.sync.SyncChangeNotification
+import im.hikaru.contracts.sync.SYNC_CHANGE_NOTIFICATION_TYPE
+import im.hikaru.contracts.sync.SYNC_PUSH_CURSOR_KEY
+import im.hikaru.contracts.sync.SYNC_PUSH_RESOURCE_KEY
+import im.hikaru.contracts.sync.SYNC_PUSH_TYPE_KEY
+import im.hikaru.contracts.sync.SyncChangeNotification
 import com.google.auth.oauth2.GoogleCredentials
 import im.hikaru.ruoyi.framework.common.util.json.JsonUtils
 import java.net.URI

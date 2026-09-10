@@ -3,7 +3,7 @@ package im.hikaru.ruoyi.client.feature.member.data.local
 import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import im.hikaru.ruoyi.client.feature.member.domain.MemberExperienceRecord
-import im.hikaru.ruoyi.contracts.app.member.MemberExperienceRecordResponse
+import im.hikaru.contracts.app.member.MemberExperienceRecordResponse
 
 @Entity(
     tableName = "member_experience_records",

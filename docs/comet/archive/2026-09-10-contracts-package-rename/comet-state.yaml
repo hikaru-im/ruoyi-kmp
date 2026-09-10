@@ -1,0 +1,302 @@
+schema: comet.native.v4
+name: contracts-package-rename
+language: zh-CN
+phase: archive
+status: done
+state_version: 7
+brief: brief.md
+spec_changes:
+  - capability: contracts-package
+    operation: create
+    source: specs/contracts-package/spec.md
+workspace:
+  isolation: current
+  change_branch: main
+  target_branch: main
+  finish: null
+loop:
+  stage: done
+  goal_cycle: 1
+  iteration: 1
+  attempt: 1
+  retry_epoch: 0
+  failed_iteration_count: 0
+  no_progress_count: 0
+  execution_failure_count: 0
+  previous_unresolved_ids: []
+  next_action: null
+acceptance:
+  - id: A1
+    source: brief.md
+    text: A1：`contracts` 的生产代码和测试均声明在 `im.hikaru.contracts` 或其现有子包下， 不再声明
+      `im.hikaru.ruoyi.contracts`。
+    result: passed
+    reason:
+      text: "contracts-package-static-audit passed: every Kotlin file under
+        contracts/src and contracts/test declares im.hikaru.contracts or an
+        existing subpackage, and no im.hikaru.ruoyi.contracts declaration or
+        reference remains."
+      truncated: false
+  - id: A2
+    source: brief.md
+    text: A2：仓库参与构建的 Kotlin 生产代码和测试不再引用 `im.hikaru.ruoyi.contracts`，所有第一方消费者改用
+      `im.hikaru.contracts`。
+    result: passed
+    reason:
+      text: contracts-package-static-audit passed across contracts, apps, and backend.
+        The inspected diff consistently migrates first-party imports and fully
+        qualified references to im.hikaru.contracts, with no old contracts
+        package prefix remaining.
+      truncated: false
+  - id: A3
+    source: brief.md
+    text: A3：现有 contracts 序列化测试通过，证明包名迁移未改变契约的 JSON 字段、必填约束及编码/解码行为。
+    result: passed
+    reason:
+      text: ./kotlin test -m contracts passed with exit 0. The existing serialization
+        tests execute against the renamed types and continue to validate JSON
+        fields, required-field behavior, and encoding/decoding compatibility.
+      truncated: false
+  - id: A4
+    source: brief.md
+    text: A4：仓库级构建与测试通过，证明 contracts、共享客户端、Android 入口和后端消费者 在新包名下可共同编译并通过现有测试。
+    result: passed
+    reason:
+      text: ./kotlin build and ./kotlin test both passed with exit 0, together with
+        the targeted contracts tests. This verifies that contracts and its
+        shared-client, Android, and backend consumers resolve the new package
+        and pass the repository's existing build and test coverage.
+      truncated: false
+  - id: A5
+    source: brief.md
+    text: A5：Android applicationId/namespace 以及非 contracts 的 `im.hikaru.ruoyi.*`
+      包声明保持不变。
+    result: passed
+    reason:
+      text: "non-target-identity-static-audit passed: apps/android-app/module.yaml
+        still defines both applicationId and namespace as im.hikaru.ruoyi.app,
+        that file has no tracked diff, and no non-contracts Kotlin package
+        declaration was changed."
+      truncated: false
+builder_handoff:
+  candidate_id: 90b51f55-28d1-4e37-9f42-2b1baa75ad88
+  identity_provider: skill-coordinated
+  builder_execution_ref: skill-coordinated:builder:6d6b3d4f-9cbf-4753-8666-434d24b210eb
+  iteration: 1
+  summary:
+    text: 将 contracts 根包名从 im.hikaru.ruoyi.contracts 原子迁移到 im.hikaru.contracts，更新 95
+      个 Kotlin 文件中的 229 处声明和第一方消费者引用；为解除既有 sync 测试编译阻塞，以本地 fake 替代未声明的 Mockito
+      Kotlin 依赖、统一 Jackson 3 JsonNodeFactory，并补入 SyncCommandWhitelist 构造参数。
+    truncated: false
+  addressed_acceptance_ids:
+    - A1
+    - A2
+    - A3
+    - A4
+    - A5
+  checks:
+    - name:
+        text: ./kotlin test -m contracts
+        truncated: false
+      result: passed
+      note:
+        text: JVM 与 Android 各执行 23 项测试，共 46 次测试执行，0 失败。
+        truncated: false
+    - name:
+        text: ./kotlin build
+        truncated: false
+      result: passed
+      note:
+        text: contracts Wasm、shared JVM/Android、Android app、后端模块及 server 构建通过。
+        truncated: false
+    - name:
+        text: ./kotlin test
+        truncated: false
+      result: passed
+      note:
+        text: 所有已执行测试通过；两项 PostgreSQL 集成测试因未配置 POSTGRESQL_INTEGRATION_URL 按既有条件跳过。
+        truncated: false
+    - name:
+        text: 旧包名前缀静态搜索
+        truncated: false
+      result: passed
+      note:
+        text: 参与构建的 Kotlin 源码中 im.hikaru.ruoyi.contracts 为 0 处；im.hikaru.contracts 为 229
+          处。
+        truncated: false
+    - name:
+        text: git diff --check 与 Android 标识核对
+        truncated: false
+      result: passed
+      note:
+        text: diff 格式检查通过；apps/android-app/module.yaml 无改动，applicationId 和 namespace 保持
+          im.hikaru.ruoyi.app。
+        truncated: false
+  checks_truncated: false
+  known_limits:
+    - text: 未设置 POSTGRESQL_INTEGRATION_URL，因此全仓测试中的两项 PostgreSQL
+        集成测试按既有条件跳过；该限制与包名迁移无关。
+      truncated: false
+  known_limits_truncated: false
+  review:
+    status: passed
+    summary:
+      text: 独立只读复核确认当前候选满足 brief/spec；未发现旧包残留、遗漏消费者、错误替换或生产行为越界。两项 sync 测试修复等价且仅影响测试。
+      truncated: false
+    reviewer_execution_ref: contracts-package-rename-readonly-dee926c4114ed3f7
+  submitted_at: 2026-09-10T13:25:40.052Z
+blockers: []
+verification:
+  candidate_id: 90b51f55-28d1-4e37-9f42-2b1baa75ad88
+  identity_provider: skill-coordinated
+  verifier_execution_ref: skill-coordinated:verifier:70995f08-1ea6-4ed5-bb15-cc347b34600f
+  iteration: 1
+  attempt: 1
+  assurance: skill-coordinated
+  verdict: pass
+  checks:
+    - id: contracts-package-static-audit
+      name:
+        text: Verify contracts declarations and first-party references use the new
+          package
+        truncated: false
+      argv_display:
+        - text: -lc
+          truncated: false
+        - text: >-
+            set -euo pipefail
+
+            mapfile -t files < <(find contracts/src contracts/test -type f -name
+            '*.kt' -print | sort)
+
+            ((${#files[@]} > 0))
+
+            for file in "${files[@]}"; do
+              rg -q '^package[[:space:]]+im\.hikaru\.contracts(\.|[[:space:]]*$)' "$file" || {
+                printf 'Unexpected contracts package declaration: %s\n' "$file" >&2
+                exit 1
+              }
+            done
+
+            if rg -n --glob '*.kt' 'im\.hikaru\.ruoyi\.contracts' contracts apps
+            backend; then
+              printf 'Old contracts package references remain.\n' >&2
+              exit 1
+            fi
+          truncated: false
+      argv_truncated: false
+      cwd_ref: .
+      status: passed
+      exit_code: 0
+      duration_ms: 202
+    - id: non-target-identity-static-audit
+      name:
+        text: Verify Android identifiers and non-contracts package declarations are
+          unchanged
+        truncated: false
+      argv_display:
+        - text: -lc
+          truncated: false
+        - text: |-
+            set -euo pipefail
+            rg -q '^[[:space:]]+applicationId:[[:space:]]+im\.hikaru\.ruoyi\.app[[:space:]]*$' apps/android-app/module.yaml
+            rg -q '^[[:space:]]+namespace:[[:space:]]+im\.hikaru\.ruoyi\.app[[:space:]]*$' apps/android-app/module.yaml
+            git diff --quiet -- apps/android-app/module.yaml
+            if git diff --unified=0 -- '*.kt' ':!contracts/**' | rg '^[+-][[:space:]]*package[[:space:]]'; then
+              printf 'A non-contracts Kotlin package declaration changed.\n' >&2
+              exit 1
+            fi
+          truncated: false
+      argv_truncated: false
+      cwd_ref: .
+      status: passed
+      exit_code: 0
+      duration_ms: 142
+    - id: contracts-tests
+      name:
+        text: Run contracts serialization and module tests
+        truncated: false
+      argv_display:
+        - text: test
+          truncated: false
+        - text: -m
+          truncated: false
+        - text: contracts
+          truncated: false
+      argv_truncated: false
+      cwd_ref: .
+      status: passed
+      exit_code: 0
+      duration_ms: 5628
+    - id: repository-build
+      name:
+        text: Build all repository modules and consumers
+        truncated: false
+      argv_display:
+        - text: build
+          truncated: false
+      argv_truncated: false
+      cwd_ref: .
+      status: passed
+      exit_code: 0
+      duration_ms: 8642
+    - id: repository-tests
+      name:
+        text: Run the repository test suite
+        truncated: false
+      argv_display:
+        - text: test
+          truncated: false
+      argv_truncated: false
+      cwd_ref: .
+      status: passed
+      exit_code: 0
+      duration_ms: 40290
+  summary:
+    text: "PASS: all five acceptance scenarios are supported by the inspected brief,
+      specification and implementation diff, and by five independent Runtime
+      checks that all completed successfully with exit 0. No old contracts
+      package reference, unintended package declaration migration, Android
+      identifier change, build failure, or existing-test regression was found."
+    truncated: false
+  risks:
+    - text: Two PostgreSQL integration tests are conditionally skipped when
+        POSTGRESQL_INTEGRATION_URL is absent, as reported in the candidate
+        handoff. This is pre-existing environment-dependent coverage and is not
+        material to the package-only migration.
+      truncated: false
+    - text: The checks establish compilation and existing test compatibility; they do
+        not exercise external consumers outside this repository, which must
+        adopt the intentionally breaking new package name.
+      truncated: false
+  risks_truncated: false
+  completed_at: 2026-09-10T13:43:57.648Z
+history:
+  - goal_cycle: 1
+    iteration: 1
+    attempt: 1
+    outcome: pass
+    unresolved_ids: []
+    summary:
+      text: "PASS: all five acceptance scenarios are supported by the inspected brief,
+        specification and implementation diff, and by five independent Runtime
+        checks that all completed successfully with exit 0. No old contracts
+        package reference, unintended package declaration migration, Android
+        identifier change, build failure, or existing-test regression was
+        found."
+      truncated: false
+    completed_at: 2026-09-10T13:43:57.648Z
+history_overflow:
+  dropped_entries: 0
+  first_dropped_at: null
+  last_dropped_at: null
+  outcome_counts:
+    pass: 0
+    fail: 0
+    blocked: 0
+    execution-error: 0
+    recovery: 0
+verification_result: pass
+verification_report: verification.md
+archived: true
+created_at: 2026-09-10T12:01:19.630Z

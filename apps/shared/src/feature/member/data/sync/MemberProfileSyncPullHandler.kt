@@ -6,9 +6,9 @@ import im.hikaru.ruoyi.client.core.sync.local.OutboxCommandDao
 import im.hikaru.ruoyi.client.feature.member.data.local.MemberProfileDao
 import im.hikaru.ruoyi.client.feature.member.data.local.MemberProfileEntity
 import im.hikaru.ruoyi.client.feature.member.data.remote.MemberProfileRemoteGateway
-import im.hikaru.ruoyi.contracts.app.member.MemberProfileResponse
-import im.hikaru.ruoyi.contracts.app.member.MemberProfileSyncContract
-import im.hikaru.ruoyi.contracts.sync.SyncChange
+import im.hikaru.contracts.app.member.MemberProfileResponse
+import im.hikaru.contracts.app.member.MemberProfileSyncContract
+import im.hikaru.contracts.sync.SyncChange
 
 class MemberProfileSyncPullHandler(
     private val profileDao: MemberProfileDao,

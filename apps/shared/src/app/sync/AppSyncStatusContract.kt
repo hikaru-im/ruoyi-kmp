@@ -1,8 +1,8 @@
 package im.hikaru.ruoyi.client.app.sync
 
 import im.hikaru.ruoyi.client.core.error.DataError
-import im.hikaru.ruoyi.contracts.app.member.MemberAddressSyncContract
-import im.hikaru.ruoyi.contracts.app.member.MemberProfileSyncContract
+import im.hikaru.contracts.app.member.MemberAddressSyncContract
+import im.hikaru.contracts.app.member.MemberProfileSyncContract
 
 data class AppSyncStatusUiState(
     val hasActiveScope: Boolean = false,

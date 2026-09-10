@@ -6,7 +6,7 @@ import androidx.room3.Entity
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
-import im.hikaru.ruoyi.contracts.app.system.AppTenantResponse
+import im.hikaru.contracts.app.system.AppTenantResponse
 
 @Entity(
     tableName = "app_tenants",

@@ -71,7 +71,7 @@ class MemberAuthRepositoryImpl(
     }
 
     private suspend fun executeLogin(
-        request: suspend () -> im.hikaru.ruoyi.contracts.app.member.MemberAuthLoginResponse,
+        request: suspend () -> im.hikaru.contracts.app.member.MemberAuthLoginResponse,
     ): MemberAuthResult {
         return try {
             when (val tenant = tenantRepository.ensureTenant()) {

@@ -4,8 +4,8 @@ import im.hikaru.ruoyi.client.core.error.DataError
 import im.hikaru.ruoyi.client.core.error.DataException
 import im.hikaru.ruoyi.client.core.error.ValidationReason
 import im.hikaru.ruoyi.client.core.sync.local.OutboxCommandDao
-import im.hikaru.ruoyi.contracts.sync.SyncChange
-import im.hikaru.ruoyi.contracts.sync.SyncChangeOperation
+import im.hikaru.contracts.sync.SyncChange
+import im.hikaru.contracts.sync.SyncChangeOperation
 import kotlinx.serialization.json.Json
 
 /**

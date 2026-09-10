@@ -1,6 +1,6 @@
 package im.hikaru.ruoyi.module.member.service.address
 
-import im.hikaru.ruoyi.contracts.app.member.MemberAddressSyncContract
+import im.hikaru.contracts.app.member.MemberAddressSyncContract
 import im.hikaru.ruoyi.framework.tenant.core.context.TenantContextHolder
 import im.hikaru.ruoyi.module.member.controller.app.address.vo.AppAddressCreateReqVO
 import im.hikaru.ruoyi.module.member.controller.app.address.vo.AppAddressUpdateReqVO

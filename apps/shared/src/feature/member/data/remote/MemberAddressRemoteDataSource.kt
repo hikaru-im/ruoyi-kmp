@@ -2,9 +2,9 @@ package im.hikaru.ruoyi.client.feature.member.data.remote
 
 import im.hikaru.ruoyi.client.core.network.ApiConfig
 import im.hikaru.ruoyi.client.core.network.requireApiData
-import im.hikaru.ruoyi.contracts.app.member.MemberAddressCreateRequest
-import im.hikaru.ruoyi.contracts.app.member.MemberAddressResponse
-import im.hikaru.ruoyi.contracts.app.member.MemberAddressUpdateRequest
+import im.hikaru.contracts.app.member.MemberAddressCreateRequest
+import im.hikaru.contracts.app.member.MemberAddressResponse
+import im.hikaru.contracts.app.member.MemberAddressUpdateRequest
 import io.ktor.client.HttpClient
 import io.ktor.client.request.delete
 import io.ktor.client.request.get

@@ -14,7 +14,7 @@ import im.hikaru.ruoyi.client.feature.member.data.remote.MemberBenefitsRemoteDat
 import im.hikaru.ruoyi.client.feature.member.domain.MemberPageRefreshOutcome
 import im.hikaru.ruoyi.client.feature.member.domain.MemberPointRecord
 import im.hikaru.ruoyi.client.feature.member.domain.MemberPointRepository
-import im.hikaru.ruoyi.contracts.app.member.MemberPointRecordQuery
+import im.hikaru.contracts.app.member.MemberPointRecordQuery
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow

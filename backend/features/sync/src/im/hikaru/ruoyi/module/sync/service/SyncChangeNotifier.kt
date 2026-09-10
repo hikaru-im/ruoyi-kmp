@@ -1,7 +1,7 @@
 package im.hikaru.ruoyi.module.sync.service
 
-import im.hikaru.ruoyi.contracts.sync.SYNC_CHANGE_NOTIFICATION_TYPE
-import im.hikaru.ruoyi.contracts.sync.SyncChangeNotification
+import im.hikaru.contracts.sync.SYNC_CHANGE_NOTIFICATION_TYPE
+import im.hikaru.contracts.sync.SyncChangeNotification
 import im.hikaru.ruoyi.framework.common.enums.UserTypeEnum
 import im.hikaru.ruoyi.framework.common.util.json.JsonUtils
 import im.hikaru.ruoyi.framework.tenant.core.util.TenantUtils

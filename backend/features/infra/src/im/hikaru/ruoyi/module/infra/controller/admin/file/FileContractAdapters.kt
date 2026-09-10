@@ -1,7 +1,7 @@
 package im.hikaru.ruoyi.module.infra.controller.admin.file
 
-import im.hikaru.ruoyi.contracts.infra.FileInfo
-import im.hikaru.ruoyi.contracts.infra.FilePresignedUrl
+import im.hikaru.contracts.infra.FileInfo
+import im.hikaru.contracts.infra.FilePresignedUrl
 import im.hikaru.ruoyi.module.infra.controller.admin.file.vo.file.FilePresignedUrlRespVO
 import im.hikaru.ruoyi.module.infra.controller.admin.file.vo.file.FileRespVO
 

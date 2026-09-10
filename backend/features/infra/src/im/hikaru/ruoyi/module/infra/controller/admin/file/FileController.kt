@@ -1,8 +1,8 @@
 package im.hikaru.ruoyi.module.infra.controller.admin.file
 
-import im.hikaru.ruoyi.contracts.common.PageResponse
-import im.hikaru.ruoyi.contracts.infra.FileInfo
-import im.hikaru.ruoyi.contracts.infra.FilePresignedUrl
+import im.hikaru.contracts.common.PageResponse
+import im.hikaru.contracts.infra.FileInfo
+import im.hikaru.contracts.infra.FilePresignedUrl
 import im.hikaru.ruoyi.framework.common.pojo.CommonResult
 import im.hikaru.ruoyi.framework.common.util.beans.BeanUtils
 import im.hikaru.ruoyi.framework.common.util.http.HttpUtils

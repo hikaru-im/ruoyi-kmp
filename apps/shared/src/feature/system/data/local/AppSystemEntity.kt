@@ -4,8 +4,8 @@ import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import im.hikaru.ruoyi.client.feature.system.domain.AppAreaNode
 import im.hikaru.ruoyi.client.feature.system.domain.AppDictData
-import im.hikaru.ruoyi.contracts.app.system.AppAreaNodeResponse
-import im.hikaru.ruoyi.contracts.app.system.AppDictDataResponse
+import im.hikaru.contracts.app.system.AppAreaNodeResponse
+import im.hikaru.contracts.app.system.AppDictDataResponse
 
 @Entity(
     tableName = "app_areas",

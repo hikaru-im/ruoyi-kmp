@@ -1,6 +1,6 @@
 package im.hikaru.ruoyi.module.system.controller.admin.auth
 
-import im.hikaru.ruoyi.contracts.auth.AuthLoginResponse
+import im.hikaru.contracts.auth.AuthLoginResponse
 import im.hikaru.ruoyi.module.system.controller.admin.auth.vo.AuthLoginRespVO
 
 internal fun AuthLoginRespVO.toContract() = AuthLoginResponse(

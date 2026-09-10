@@ -1,8 +1,8 @@
 package im.hikaru.ruoyi.app
 
-import im.hikaru.ruoyi.contracts.sync.SYNC_PUSH_CURSOR_KEY
-import im.hikaru.ruoyi.contracts.sync.SYNC_PUSH_RESOURCE_KEY
-import im.hikaru.ruoyi.contracts.sync.SYNC_PUSH_TYPE_KEY
+import im.hikaru.contracts.sync.SYNC_PUSH_CURSOR_KEY
+import im.hikaru.contracts.sync.SYNC_PUSH_RESOURCE_KEY
+import im.hikaru.contracts.sync.SYNC_PUSH_TYPE_KEY
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 

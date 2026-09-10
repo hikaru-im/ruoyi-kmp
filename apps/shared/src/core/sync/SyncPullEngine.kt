@@ -8,8 +8,8 @@ import im.hikaru.ruoyi.client.core.error.ValidationReason
 import im.hikaru.ruoyi.client.core.sync.local.SyncCursorDao
 import im.hikaru.ruoyi.client.core.sync.local.SyncCursorEntity
 import im.hikaru.ruoyi.client.core.sync.remote.SyncRemoteGateway
-import im.hikaru.ruoyi.contracts.sync.SyncChange
-import im.hikaru.ruoyi.contracts.sync.SyncChangesResponse
+import im.hikaru.contracts.sync.SyncChange
+import im.hikaru.contracts.sync.SyncChangesResponse
 
 fun interface PreparedSyncReset {
     /** Called inside the same Room transaction that advances the reset cursor. */

@@ -1,10 +1,10 @@
-package im.hikaru.ruoyi.contracts
+package im.hikaru.contracts
 
-import im.hikaru.ruoyi.contracts.auth.AuthLoginResponse
-import im.hikaru.ruoyi.contracts.auth.AuthMenu
-import im.hikaru.ruoyi.contracts.auth.AuthPermissionInfo
-import im.hikaru.ruoyi.contracts.auth.AuthUser
-import im.hikaru.ruoyi.contracts.common.ApiResult
+import im.hikaru.contracts.auth.AuthLoginResponse
+import im.hikaru.contracts.auth.AuthMenu
+import im.hikaru.contracts.auth.AuthPermissionInfo
+import im.hikaru.contracts.auth.AuthUser
+import im.hikaru.contracts.common.ApiResult
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.SerializationException
@@ -54,7 +54,7 @@ class ContractSerializationTest {
 
     @Test
     fun loginRequestOmitsOptionalDefaultFields() {
-        val json = Json.encodeToString(im.hikaru.ruoyi.contracts.auth.AuthLoginRequest(username = "admin", password = "admin123"))
+        val json = Json.encodeToString(im.hikaru.contracts.auth.AuthLoginRequest(username = "admin", password = "admin123"))
 
         assertTrue("username" in json)
         assertTrue("password" in json)
@@ -65,10 +65,10 @@ class ContractSerializationTest {
     @Test
     fun loginRequestRequiresCredentialsWhenDecoding() {
         assertFailsWith<SerializationException> {
-            Json.decodeFromString<im.hikaru.ruoyi.contracts.auth.AuthLoginRequest>("{}")
+            Json.decodeFromString<im.hikaru.contracts.auth.AuthLoginRequest>("{}")
         }
         assertFailsWith<SerializationException> {
-            Json.decodeFromString<im.hikaru.ruoyi.contracts.auth.AuthLoginRequest>("{\"username\":\"admin\"}")
+            Json.decodeFromString<im.hikaru.contracts.auth.AuthLoginRequest>("{\"username\":\"admin\"}")
         }
     }
 

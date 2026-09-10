@@ -6,9 +6,9 @@ import im.hikaru.ruoyi.client.core.error.ValidationReason
 import im.hikaru.ruoyi.client.core.sync.SyncConflict
 import im.hikaru.ruoyi.client.core.sync.SyncConflictHandler
 import im.hikaru.ruoyi.client.feature.member.data.local.MemberProfileDao
-import im.hikaru.ruoyi.contracts.app.member.MemberProfileResponse
-import im.hikaru.ruoyi.contracts.app.member.MemberProfileSyncContract
-import im.hikaru.ruoyi.contracts.app.member.MemberProfileUpdateRequest
+import im.hikaru.contracts.app.member.MemberProfileResponse
+import im.hikaru.contracts.app.member.MemberProfileSyncContract
+import im.hikaru.contracts.app.member.MemberProfileUpdateRequest
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json

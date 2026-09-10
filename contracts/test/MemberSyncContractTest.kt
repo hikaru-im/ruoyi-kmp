@@ -1,4 +1,4 @@
-package im.hikaru.ruoyi.contracts.app.member
+package im.hikaru.contracts.app.member
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

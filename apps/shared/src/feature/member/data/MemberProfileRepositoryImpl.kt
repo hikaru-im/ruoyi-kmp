@@ -34,9 +34,9 @@ import im.hikaru.ruoyi.client.feature.member.domain.ProfileConflictResolutionOut
 import im.hikaru.ruoyi.client.feature.member.domain.ProfileRefreshOutcome
 import im.hikaru.ruoyi.client.feature.member.domain.ProfileRejectedResolutionOutcome
 import im.hikaru.ruoyi.client.feature.member.domain.ProfileWriteOutcome
-import im.hikaru.ruoyi.contracts.app.member.MemberProfileResponse
-import im.hikaru.ruoyi.contracts.app.member.MemberProfileSyncContract
-import im.hikaru.ruoyi.contracts.app.member.MemberProfileUpdateRequest
+import im.hikaru.contracts.app.member.MemberProfileResponse
+import im.hikaru.contracts.app.member.MemberProfileSyncContract
+import im.hikaru.contracts.app.member.MemberProfileUpdateRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow

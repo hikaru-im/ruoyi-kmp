@@ -3,8 +3,8 @@ package im.hikaru.ruoyi.client.feature.member.data.sync
 import im.hikaru.ruoyi.client.core.sync.OutboxCommand
 import im.hikaru.ruoyi.client.core.sync.SyncConflict
 import im.hikaru.ruoyi.client.core.sync.SyncIssueClassifier
-import im.hikaru.ruoyi.contracts.app.member.MemberAddressSyncContract
-import im.hikaru.ruoyi.contracts.app.member.MemberProfileSyncContract
+import im.hikaru.contracts.app.member.MemberAddressSyncContract
+import im.hikaru.contracts.app.member.MemberProfileSyncContract
 
 class MemberAddressSyncIssueClassifier : SyncIssueClassifier {
     override val issueKey: String = MEMBER_ADDRESS_ISSUE_KEY

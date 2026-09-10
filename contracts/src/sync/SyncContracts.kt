@@ -1,4 +1,4 @@
-package im.hikaru.ruoyi.contracts.sync
+package im.hikaru.contracts.sync
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject

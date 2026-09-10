@@ -1,6 +1,6 @@
-package im.hikaru.ruoyi.contracts.app.member
+package im.hikaru.contracts.app.member
 
-import im.hikaru.ruoyi.contracts.common.PageResponse
+import im.hikaru.contracts.common.PageResponse
 import kotlinx.serialization.Serializable
 
 /** Wire shape returned by GET /app-api/member/experience-record/page. */

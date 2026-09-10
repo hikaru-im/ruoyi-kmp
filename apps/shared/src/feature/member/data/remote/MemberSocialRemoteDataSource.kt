@@ -2,11 +2,11 @@ package im.hikaru.ruoyi.client.feature.member.data.remote
 
 import im.hikaru.ruoyi.client.core.network.ApiConfig
 import im.hikaru.ruoyi.client.core.network.requireApiData
-import im.hikaru.ruoyi.contracts.app.member.MemberSocialSubscribeTemplateResponse
-import im.hikaru.ruoyi.contracts.app.member.MemberSocialUserBindRequest
-import im.hikaru.ruoyi.contracts.app.member.MemberSocialUserResponse
-import im.hikaru.ruoyi.contracts.app.member.MemberSocialUserUnbindRequest
-import im.hikaru.ruoyi.contracts.app.member.MemberSocialWxaQrcodeRequest
+import im.hikaru.contracts.app.member.MemberSocialSubscribeTemplateResponse
+import im.hikaru.contracts.app.member.MemberSocialUserBindRequest
+import im.hikaru.contracts.app.member.MemberSocialUserResponse
+import im.hikaru.contracts.app.member.MemberSocialUserUnbindRequest
+import im.hikaru.contracts.app.member.MemberSocialWxaQrcodeRequest
 import io.ktor.client.HttpClient
 import io.ktor.client.request.delete
 import io.ktor.client.request.get

@@ -9,7 +9,7 @@ import com.google.firebase.messaging.FirebaseMessaging
 import im.hikaru.ruoyi.client.di.initializeAndroidKoin
 import im.hikaru.ruoyi.client.core.sync.ScheduledSyncRunner
 import im.hikaru.ruoyi.client.core.sync.SystemPushCoordinator
-import im.hikaru.ruoyi.contracts.sync.SyncPushPlatform
+import im.hikaru.contracts.sync.SyncPushPlatform
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject

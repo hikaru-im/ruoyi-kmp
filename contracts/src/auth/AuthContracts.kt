@@ -1,4 +1,4 @@
-package im.hikaru.ruoyi.contracts.auth
+package im.hikaru.contracts.auth
 
 import kotlinx.serialization.Serializable
 

@@ -2,12 +2,12 @@ package im.hikaru.ruoyi.client.feature.member.data.remote
 
 import im.hikaru.ruoyi.client.core.network.ApiConfig
 import im.hikaru.ruoyi.client.core.network.requireApiData
-import im.hikaru.ruoyi.contracts.app.member.MemberExperienceRecordPage
-import im.hikaru.ruoyi.contracts.app.member.MemberPointRecordPage
-import im.hikaru.ruoyi.contracts.app.member.MemberPointRecordQuery
-import im.hikaru.ruoyi.contracts.app.member.MemberSignInConfigResponse
-import im.hikaru.ruoyi.contracts.app.member.MemberSignInRecordPage
-import im.hikaru.ruoyi.contracts.app.member.MemberSignInSummaryResponse
+import im.hikaru.contracts.app.member.MemberExperienceRecordPage
+import im.hikaru.contracts.app.member.MemberPointRecordPage
+import im.hikaru.contracts.app.member.MemberPointRecordQuery
+import im.hikaru.contracts.app.member.MemberSignInConfigResponse
+import im.hikaru.contracts.app.member.MemberSignInRecordPage
+import im.hikaru.contracts.app.member.MemberSignInSummaryResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter

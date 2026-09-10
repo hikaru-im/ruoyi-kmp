@@ -6,8 +6,8 @@ import im.hikaru.ruoyi.client.core.session.AppSession
 import im.hikaru.ruoyi.client.core.session.AppSessionManager
 import im.hikaru.ruoyi.client.core.session.AppTenantState
 import im.hikaru.ruoyi.client.core.sync.SyncWakeupMonitor
-import im.hikaru.ruoyi.contracts.sync.SYNC_CHANGE_NOTIFICATION_TYPE
-import im.hikaru.ruoyi.contracts.sync.SyncChangeNotification
+import im.hikaru.contracts.sync.SYNC_CHANGE_NOTIFICATION_TYPE
+import im.hikaru.contracts.sync.SyncChangeNotification
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.header

@@ -1,4 +1,4 @@
-package im.hikaru.ruoyi.contracts.infra
+package im.hikaru.contracts.infra
 
 import kotlinx.serialization.Serializable
 

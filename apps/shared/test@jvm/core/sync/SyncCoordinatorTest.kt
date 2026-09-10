@@ -10,7 +10,7 @@ import im.hikaru.ruoyi.client.core.session.AppSessionStore
 import im.hikaru.ruoyi.client.core.session.AppTenantState
 import im.hikaru.ruoyi.client.core.session.AppTokens
 import im.hikaru.ruoyi.client.core.session.AppUser
-import im.hikaru.ruoyi.contracts.sync.SyncChangeNotification
+import im.hikaru.contracts.sync.SyncChangeNotification
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay

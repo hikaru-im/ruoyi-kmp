@@ -4,8 +4,8 @@ import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSocialSubscribeTemplate
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSocialUser
-import im.hikaru.ruoyi.contracts.app.member.MemberSocialSubscribeTemplateResponse
-import im.hikaru.ruoyi.contracts.app.member.MemberSocialUserResponse
+import im.hikaru.contracts.app.member.MemberSocialSubscribeTemplateResponse
+import im.hikaru.contracts.app.member.MemberSocialUserResponse
 
 @Entity(
     tableName = "member_social_users",

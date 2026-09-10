@@ -5,9 +5,9 @@ import androidx.room3.Entity
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInConfig
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInRecord
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInSummary
-import im.hikaru.ruoyi.contracts.app.member.MemberSignInConfigResponse
-import im.hikaru.ruoyi.contracts.app.member.MemberSignInRecordResponse
-import im.hikaru.ruoyi.contracts.app.member.MemberSignInSummaryResponse
+import im.hikaru.contracts.app.member.MemberSignInConfigResponse
+import im.hikaru.contracts.app.member.MemberSignInRecordResponse
+import im.hikaru.contracts.app.member.MemberSignInSummaryResponse
 
 @Entity(
     tableName = "member_sign_in_configs",

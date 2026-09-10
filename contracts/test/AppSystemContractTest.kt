@@ -1,4 +1,4 @@
-package im.hikaru.ruoyi.contracts.app.system
+package im.hikaru.contracts.app.system
 
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json

@@ -1,4 +1,4 @@
-package im.hikaru.ruoyi.contracts.app.member
+package im.hikaru.contracts.app.member
 
 /** Stable wire identifiers shared by the App and the member sync handlers. */
 object MemberAddressSyncContract {

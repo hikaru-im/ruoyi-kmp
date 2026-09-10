@@ -1,7 +1,7 @@
 package im.hikaru.ruoyi.module.sync.service
 
-import im.hikaru.ruoyi.contracts.app.member.MemberAddressSyncContract
-import im.hikaru.ruoyi.contracts.app.member.MemberProfileSyncContract
+import im.hikaru.contracts.app.member.MemberAddressSyncContract
+import im.hikaru.contracts.app.member.MemberProfileSyncContract
 import org.springframework.stereotype.Component
 
 /**

@@ -3,10 +3,10 @@ package im.hikaru.ruoyi.client.core.sync
 import im.hikaru.ruoyi.client.core.session.AppSessionManager
 import im.hikaru.ruoyi.client.core.session.AppTenantState
 import im.hikaru.ruoyi.client.core.sync.remote.SyncPushRegistrationGateway
-import im.hikaru.ruoyi.contracts.sync.SYNC_CHANGE_NOTIFICATION_TYPE
-import im.hikaru.ruoyi.contracts.sync.SyncChangeNotification
-import im.hikaru.ruoyi.contracts.sync.SyncPushDeviceRequest
-import im.hikaru.ruoyi.contracts.sync.SyncPushPlatform
+import im.hikaru.contracts.sync.SYNC_CHANGE_NOTIFICATION_TYPE
+import im.hikaru.contracts.sync.SyncChangeNotification
+import im.hikaru.contracts.sync.SyncPushDeviceRequest
+import im.hikaru.contracts.sync.SyncPushPlatform
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

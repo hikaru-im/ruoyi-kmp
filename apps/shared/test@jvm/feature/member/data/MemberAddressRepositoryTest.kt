@@ -31,9 +31,9 @@ import im.hikaru.ruoyi.client.feature.member.domain.AddressWriteOutcome
 import im.hikaru.ruoyi.client.feature.member.domain.MemberAddress
 import im.hikaru.ruoyi.client.feature.member.domain.NewMemberAddress
 import im.hikaru.ruoyi.client.feature.member.domain.MemberAddressRejectedOperation
-import im.hikaru.ruoyi.contracts.app.member.MemberAddressCreateRequest
-import im.hikaru.ruoyi.contracts.app.member.MemberAddressResponse
-import im.hikaru.ruoyi.contracts.app.member.MemberAddressUpdateRequest
+import im.hikaru.contracts.app.member.MemberAddressCreateRequest
+import im.hikaru.contracts.app.member.MemberAddressResponse
+import im.hikaru.contracts.app.member.MemberAddressUpdateRequest
 import java.nio.file.Files
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow

@@ -7,9 +7,9 @@ import im.hikaru.ruoyi.client.core.session.AppTenantState
 import im.hikaru.ruoyi.client.core.session.AppTokens
 import im.hikaru.ruoyi.client.core.session.AppUser
 import im.hikaru.ruoyi.client.core.sync.remote.SyncPushRegistrationGateway
-import im.hikaru.ruoyi.contracts.sync.SYNC_CHANGE_NOTIFICATION_TYPE
-import im.hikaru.ruoyi.contracts.sync.SyncPushDeviceRequest
-import im.hikaru.ruoyi.contracts.sync.SyncPushPlatform
+import im.hikaru.contracts.sync.SYNC_CHANGE_NOTIFICATION_TYPE
+import im.hikaru.contracts.sync.SyncPushDeviceRequest
+import im.hikaru.contracts.sync.SyncPushPlatform
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest

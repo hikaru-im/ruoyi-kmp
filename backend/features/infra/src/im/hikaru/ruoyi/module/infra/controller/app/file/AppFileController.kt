@@ -1,6 +1,6 @@
 package im.hikaru.ruoyi.module.infra.controller.app.file
 
-import im.hikaru.ruoyi.contracts.infra.FilePresignedUrl
+import im.hikaru.contracts.infra.FilePresignedUrl
 import im.hikaru.ruoyi.framework.common.pojo.CommonResult
 import im.hikaru.ruoyi.module.infra.controller.admin.file.toContract
 import im.hikaru.ruoyi.module.infra.controller.admin.file.vo.file.FileCreateReqVO

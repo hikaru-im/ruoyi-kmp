@@ -5,8 +5,8 @@ import im.hikaru.ruoyi.client.core.sync.OutboxCommand
 import im.hikaru.ruoyi.client.core.sync.OutboxPushResult
 import im.hikaru.ruoyi.client.core.sync.remote.SyncRemoteGateway
 import im.hikaru.ruoyi.client.feature.member.data.local.MemberProfileDao
-import im.hikaru.ruoyi.contracts.app.member.MemberProfileSyncContract
-import im.hikaru.ruoyi.contracts.sync.SyncCommandResult
+import im.hikaru.contracts.app.member.MemberProfileSyncContract
+import im.hikaru.contracts.sync.SyncCommandResult
 
 class MemberProfileOutboxHandler(
     remote: SyncRemoteGateway,

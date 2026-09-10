@@ -1,6 +1,6 @@
 package im.hikaru.ruoyi.module.sync.controller.app.vo
 
-import im.hikaru.ruoyi.contracts.sync.SyncPushPlatform
+import im.hikaru.contracts.sync.SyncPushPlatform
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull

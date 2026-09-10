@@ -1,6 +1,6 @@
 package im.hikaru.ruoyi.module.sync.service
 
-import im.hikaru.ruoyi.contracts.sync.SyncPushPlatform
+import im.hikaru.contracts.sync.SyncPushPlatform
 
 interface SyncPushDeviceService {
     fun register(userId: Long, token: String, platform: SyncPushPlatform)

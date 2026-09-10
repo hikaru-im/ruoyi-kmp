@@ -1,6 +1,6 @@
 package im.hikaru.ruoyi.module.sync.dal.mysql
 
-import im.hikaru.ruoyi.contracts.sync.SyncPushPlatform
+import im.hikaru.contracts.sync.SyncPushPlatform
 import im.hikaru.ruoyi.framework.mybatis.core.mapper.deleteWhere
 import im.hikaru.ruoyi.framework.mybatis.core.mapper.selectAll
 import im.hikaru.ruoyi.framework.mybatis.core.mapper.update

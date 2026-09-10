@@ -2,9 +2,9 @@ package im.hikaru.ruoyi.client.core.sync.remote
 
 import im.hikaru.ruoyi.client.core.network.ApiConfig
 import im.hikaru.ruoyi.client.core.network.requireApiData
-import im.hikaru.ruoyi.contracts.sync.SyncChangesResponse
-import im.hikaru.ruoyi.contracts.sync.SyncCommandBatchRequest
-import im.hikaru.ruoyi.contracts.sync.SyncCommandBatchResponse
+import im.hikaru.contracts.sync.SyncChangesResponse
+import im.hikaru.contracts.sync.SyncCommandBatchRequest
+import im.hikaru.contracts.sync.SyncCommandBatchResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter

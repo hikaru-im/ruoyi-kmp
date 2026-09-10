@@ -100,7 +100,7 @@ class IosClientRuntime internal constructor(
 ) {
     fun updateSystemPushToken(token: String) {
         systemPushCoordinator.updateDeviceToken(
-            platform = im.hikaru.ruoyi.contracts.sync.SyncPushPlatform.IOS,
+            platform = im.hikaru.contracts.sync.SyncPushPlatform.IOS,
             token = token,
         )
     }

@@ -1,4 +1,4 @@
-package im.hikaru.ruoyi.contracts.system
+package im.hikaru.contracts.system
 
 import kotlinx.serialization.Serializable
 

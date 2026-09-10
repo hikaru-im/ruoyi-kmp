@@ -1,6 +1,6 @@
 package im.hikaru.ruoyi.client.core.sync.remote
 
-import im.hikaru.ruoyi.contracts.sync.SyncPushDeviceRequest
+import im.hikaru.contracts.sync.SyncPushDeviceRequest
 
 interface SyncPushRegistrationGateway {
     suspend fun register(request: SyncPushDeviceRequest)

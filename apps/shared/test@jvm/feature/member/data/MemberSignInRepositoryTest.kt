@@ -15,10 +15,10 @@ import im.hikaru.ruoyi.client.core.session.AppUser
 import im.hikaru.ruoyi.client.feature.member.data.local.MemberSignInSummaryEntity
 import im.hikaru.ruoyi.client.feature.member.data.remote.MemberSignInRemoteGateway
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSignInWriteOutcome
-import im.hikaru.ruoyi.contracts.app.member.MemberSignInConfigResponse
-import im.hikaru.ruoyi.contracts.app.member.MemberSignInRecordPage
-import im.hikaru.ruoyi.contracts.app.member.MemberSignInSummaryResponse
-import im.hikaru.ruoyi.contracts.common.PageResponse
+import im.hikaru.contracts.app.member.MemberSignInConfigResponse
+import im.hikaru.contracts.app.member.MemberSignInRecordPage
+import im.hikaru.contracts.app.member.MemberSignInSummaryResponse
+import im.hikaru.contracts.common.PageResponse
 import java.nio.file.Files
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking

@@ -1,15 +1,15 @@
 package im.hikaru.ruoyi.module.sync.controller.app
 
-import im.hikaru.ruoyi.contracts.app.member.MemberAddressSyncContract
-import im.hikaru.ruoyi.contracts.sync.SyncChangeOperation
-import im.hikaru.ruoyi.contracts.sync.SyncChangesResponse
-import im.hikaru.ruoyi.contracts.sync.SyncCommand
-import im.hikaru.ruoyi.contracts.sync.SyncCommandBatchRequest
-import im.hikaru.ruoyi.contracts.sync.SyncCommandBatchResponse
-import im.hikaru.ruoyi.contracts.sync.SyncCommandOutcome
-import im.hikaru.ruoyi.contracts.sync.SyncPushDeviceRequest
-import im.hikaru.ruoyi.contracts.sync.SyncPushDeviceUnregisterRequest
-import im.hikaru.ruoyi.contracts.sync.SyncPushPlatform
+import im.hikaru.contracts.app.member.MemberAddressSyncContract
+import im.hikaru.contracts.sync.SyncChangeOperation
+import im.hikaru.contracts.sync.SyncChangesResponse
+import im.hikaru.contracts.sync.SyncCommand
+import im.hikaru.contracts.sync.SyncCommandBatchRequest
+import im.hikaru.contracts.sync.SyncCommandBatchResponse
+import im.hikaru.contracts.sync.SyncCommandOutcome
+import im.hikaru.contracts.sync.SyncPushDeviceRequest
+import im.hikaru.contracts.sync.SyncPushDeviceUnregisterRequest
+import im.hikaru.contracts.sync.SyncPushPlatform
 import im.hikaru.ruoyi.framework.common.util.json.JsonUtils
 import im.hikaru.ruoyi.module.sync.controller.app.vo.AppSyncChangeVO
 import im.hikaru.ruoyi.module.sync.controller.app.vo.AppSyncChangesRespVO

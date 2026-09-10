@@ -10,10 +10,10 @@ import im.hikaru.ruoyi.client.feature.member.domain.MemberAccountSecurityReposit
 import im.hikaru.ruoyi.client.feature.member.domain.MemberProfileRepository
 import im.hikaru.ruoyi.client.feature.system.domain.AppTenantRepository
 import im.hikaru.ruoyi.client.feature.system.domain.TenantEnsureResult
-import im.hikaru.ruoyi.contracts.app.member.MemberResetPasswordRequest
-import im.hikaru.ruoyi.contracts.app.member.MemberUpdateMobileByWeixinRequest
-import im.hikaru.ruoyi.contracts.app.member.MemberUpdateMobileRequest
-import im.hikaru.ruoyi.contracts.app.member.MemberUpdatePasswordRequest
+import im.hikaru.contracts.app.member.MemberResetPasswordRequest
+import im.hikaru.contracts.app.member.MemberUpdateMobileByWeixinRequest
+import im.hikaru.contracts.app.member.MemberUpdateMobileRequest
+import im.hikaru.contracts.app.member.MemberUpdatePasswordRequest
 import kotlinx.coroutines.CancellationException
 
 class MemberAccountSecurityRepositoryImpl(

@@ -1,7 +1,7 @@
-package im.hikaru.ruoyi.contracts.app.member
+package im.hikaru.contracts.app.member
 
-import im.hikaru.ruoyi.contracts.common.ApiResult
-import im.hikaru.ruoyi.contracts.common.PageResponse
+import im.hikaru.contracts.common.ApiResult
+import im.hikaru.contracts.common.PageResponse
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.test.Test

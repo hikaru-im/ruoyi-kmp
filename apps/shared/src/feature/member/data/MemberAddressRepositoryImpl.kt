@@ -35,10 +35,10 @@ import im.hikaru.ruoyi.client.feature.member.domain.MemberAddressRejectedUpdate
 import im.hikaru.ruoyi.client.feature.member.domain.MemberAddressRejectedOperation
 import im.hikaru.ruoyi.client.feature.member.domain.MemberAddressRepository
 import im.hikaru.ruoyi.client.feature.member.domain.NewMemberAddress
-import im.hikaru.ruoyi.contracts.app.member.MemberAddressCreateRequest
-import im.hikaru.ruoyi.contracts.app.member.MemberAddressResponse
-import im.hikaru.ruoyi.contracts.app.member.MemberAddressSyncContract
-import im.hikaru.ruoyi.contracts.app.member.MemberAddressUpdateRequest
+import im.hikaru.contracts.app.member.MemberAddressCreateRequest
+import im.hikaru.contracts.app.member.MemberAddressResponse
+import im.hikaru.contracts.app.member.MemberAddressSyncContract
+import im.hikaru.contracts.app.member.MemberAddressUpdateRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow

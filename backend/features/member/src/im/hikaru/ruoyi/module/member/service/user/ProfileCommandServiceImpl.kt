@@ -1,6 +1,6 @@
 package im.hikaru.ruoyi.module.member.service.user
 
-import im.hikaru.ruoyi.contracts.app.member.MemberProfileSyncContract
+import im.hikaru.contracts.app.member.MemberProfileSyncContract
 import im.hikaru.ruoyi.framework.tenant.core.context.TenantContextHolder
 import im.hikaru.ruoyi.module.member.controller.app.user.vo.AppMemberUserUpdateReqVO
 import im.hikaru.ruoyi.module.member.dal.dataobject.user.MemberUserDO

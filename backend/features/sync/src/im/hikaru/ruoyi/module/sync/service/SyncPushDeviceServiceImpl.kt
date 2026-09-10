@@ -1,6 +1,6 @@
 package im.hikaru.ruoyi.module.sync.service
 
-import im.hikaru.ruoyi.contracts.sync.SyncPushPlatform
+import im.hikaru.contracts.sync.SyncPushPlatform
 import im.hikaru.ruoyi.framework.tenant.core.context.TenantContextHolder
 import im.hikaru.ruoyi.module.sync.dal.mysql.AppSyncPushDeviceDao
 import kotlinx.datetime.TimeZone

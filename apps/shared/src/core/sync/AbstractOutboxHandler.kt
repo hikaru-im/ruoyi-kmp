@@ -2,10 +2,10 @@ package im.hikaru.ruoyi.client.core.sync
 
 import im.hikaru.ruoyi.client.core.error.DataError
 import im.hikaru.ruoyi.client.core.sync.remote.SyncRemoteGateway
-import im.hikaru.ruoyi.contracts.sync.SyncCommand
-import im.hikaru.ruoyi.contracts.sync.SyncCommandBatchRequest
-import im.hikaru.ruoyi.contracts.sync.SyncCommandOutcome
-import im.hikaru.ruoyi.contracts.sync.SyncCommandResult
+import im.hikaru.contracts.sync.SyncCommand
+import im.hikaru.contracts.sync.SyncCommandBatchRequest
+import im.hikaru.contracts.sync.SyncCommandOutcome
+import im.hikaru.contracts.sync.SyncCommandResult
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject

@@ -6,9 +6,9 @@ import im.hikaru.ruoyi.client.core.sync.local.OutboxCommandDao
 import im.hikaru.ruoyi.client.feature.member.data.local.MemberAddressDao
 import im.hikaru.ruoyi.client.feature.member.data.local.MemberAddressEntity
 import im.hikaru.ruoyi.client.feature.member.data.remote.MemberAddressRemoteGateway
-import im.hikaru.ruoyi.contracts.app.member.MemberAddressResponse
-import im.hikaru.ruoyi.contracts.app.member.MemberAddressSyncContract
-import im.hikaru.ruoyi.contracts.sync.SyncChange
+import im.hikaru.contracts.app.member.MemberAddressResponse
+import im.hikaru.contracts.app.member.MemberAddressSyncContract
+import im.hikaru.contracts.sync.SyncChange
 
 class MemberAddressSyncPullHandler(
     private val addressDao: MemberAddressDao,

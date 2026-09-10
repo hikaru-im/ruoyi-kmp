@@ -22,9 +22,9 @@ import im.hikaru.ruoyi.client.feature.member.domain.MemberSocialUser
 import im.hikaru.ruoyi.client.feature.member.domain.MemberSocialWxaQrcodeRequest
 import im.hikaru.ruoyi.client.feature.system.domain.AppTenantRepository
 import im.hikaru.ruoyi.client.feature.system.domain.TenantEnsureResult
-import im.hikaru.ruoyi.contracts.app.member.MemberSocialUserBindRequest
-import im.hikaru.ruoyi.contracts.app.member.MemberSocialUserUnbindRequest
-import im.hikaru.ruoyi.contracts.app.member.MemberSocialWxaQrcodeRequest as WireWxaQrcodeRequest
+import im.hikaru.contracts.app.member.MemberSocialUserBindRequest
+import im.hikaru.contracts.app.member.MemberSocialUserUnbindRequest
+import im.hikaru.contracts.app.member.MemberSocialWxaQrcodeRequest as WireWxaQrcodeRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow

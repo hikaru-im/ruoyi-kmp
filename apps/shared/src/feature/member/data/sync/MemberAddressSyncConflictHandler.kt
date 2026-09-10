@@ -7,9 +7,9 @@ import im.hikaru.ruoyi.client.core.sync.SyncConflict
 import im.hikaru.ruoyi.client.core.sync.SyncConflictHandler
 import im.hikaru.ruoyi.client.feature.member.data.local.MemberAddressDao
 import im.hikaru.ruoyi.client.feature.member.data.local.MemberAddressEntity
-import im.hikaru.ruoyi.contracts.app.member.MemberAddressResponse
-import im.hikaru.ruoyi.contracts.app.member.MemberAddressSyncContract
-import im.hikaru.ruoyi.contracts.app.member.MemberAddressUpdateRequest
+import im.hikaru.contracts.app.member.MemberAddressResponse
+import im.hikaru.contracts.app.member.MemberAddressSyncContract
+import im.hikaru.contracts.app.member.MemberAddressUpdateRequest
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json

@@ -2,7 +2,7 @@ package im.hikaru.ruoyi.client.feature.system.data
 
 import im.hikaru.ruoyi.client.core.network.ApiConfig
 import im.hikaru.ruoyi.client.core.network.requireApiData
-import im.hikaru.ruoyi.contracts.app.system.AppTenantResponse
+import im.hikaru.contracts.app.system.AppTenantResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter

@@ -2,8 +2,8 @@ package im.hikaru.ruoyi.client.core.sync.remote
 
 import im.hikaru.ruoyi.client.core.network.ApiConfig
 import im.hikaru.ruoyi.client.core.network.requireApiData
-import im.hikaru.ruoyi.contracts.sync.SyncPushDeviceRequest
-import im.hikaru.ruoyi.contracts.sync.SyncPushDeviceUnregisterRequest
+import im.hikaru.contracts.sync.SyncPushDeviceRequest
+import im.hikaru.contracts.sync.SyncPushDeviceUnregisterRequest
 import io.ktor.client.HttpClient
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody

@@ -3,7 +3,7 @@ package im.hikaru.ruoyi.client.core.network
 import im.hikaru.ruoyi.client.core.error.DataError
 import im.hikaru.ruoyi.client.core.error.Result as DataResult
 import im.hikaru.ruoyi.client.core.error.ValidationReason
-import im.hikaru.ruoyi.contracts.common.ApiResult
+import im.hikaru.contracts.common.ApiResult
 import io.ktor.client.call.body
 import io.ktor.client.statement.HttpResponse
 
